@@ -47,7 +47,17 @@
         }
         h.box('glasses-bridge',[.020,.004,.005],[0,.146,.099],h.materials.brass,'clerk',skull);
         h.clerkHead=skull;
-        h.label('clerk-badge',copyText('clerk.clerk-badge'),[.082,.029],[-.095,1.349,.141],[0,0,0],'clerk',group);
+        const badge=h.label('clerk-badge',copyText('clerk.clerk-badge'),[.082,.029],[-.095,1.349,.141],[0,0,0],'clerk',group);
+        const dayBadge=h.label('day-clerk-badge',copyText('morning.badge'),[.082,.029],[-.095,1.349,.141],[0,0,0],'clerk',group);
+        const nightParts=[badge,...skull.children.filter(part=>['reading-glasses','glasses-temple','glasses-bridge'].includes(part.name))];
+        dayBadge.visible=false;
+        h.changeDutyShift=day=>{
+            group.position.set(day ? 3.46 : 3.37,day ? .044 : 0,day ? 20.72 : 20.38);
+            group.scale.set(day ? 1.12 : 1,day ? .97 : 1,1);
+            jacket.color.setHex(day?0x4b5675:0x78817e);
+            for(const part of nightParts)part.visible=!day;
+            dayBadge.visible=day;
+        };
         h.clerk=group;
         if(!h.renderer?.isWebGLRenderer) return;
         const base='assets/models/night-clerk/';

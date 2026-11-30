@@ -137,6 +137,7 @@ function open(title, text, actions = [], eyebrow = copyText('main.open')) {
     updateStatus();
 }
 function close() {
+    if(scene?.morning)leaveInspection(false);
     reader.close(); document.body.append(noticeHost); scene?.controls?.clear();
     if (mode === 'game' && !scene.inspectionReturn) resumeWorld();
     else if (lastFocus?.isConnected) lastFocus.focus?.({ preventScroll: true });
@@ -468,6 +469,7 @@ function updateLock(message) {
 function leaveInspection(restoreFocus = true) {
     if (!scene?.inspectionReturn) return;
     $('well-seat').hidden=true;
+    reader.classList.remove('morning');
     scene.endInspection(); $('lock-inspector').hidden = true; $('water-inspector').hidden = true; $('portrait-inspector').hidden = true; $('phone-inspector').hidden = true; $('document-inspector').hidden = true; $('hud').classList.remove('inspecting');
     for (const kind of ['phone', 'document']) { $(`${kind}-reading`).replaceChildren(); $(`${kind}-reading`).hidden = true; }
     touches.clear(); updateTouch();
@@ -539,16 +541,59 @@ function busEnding() {
     if (heightStripTaken) paragraphs.push(records.includes('height_stitch')
         ? copyText('main.busending.3')
         : copyText('main.busending.4'));
-    let pickup='bus.collectCar';
-    if(records.includes('bridge_parking'))pickup='bridge.pickup';
-    if(records.includes('family_reply_sent'))pickup='family.busAnswer';
+    const pickup=records.includes('family_reply_sent')?'family.busAnswer':'bus.collectCar';
     paragraphs.push(copyText(pickup));
     const hasKey=story.carried().includes('key');
     if(records.includes('clerk_contact'))paragraphs.push(copyText(hasKey?'main.busending.5':'clerk.busThanks'));
-    else if(hasKey)paragraphs.push(copyText('workorder.bringKey'));
-    if(story.state.wellScrapPlace==='booth')paragraphs.push(copyText('well.booth.morning'));
-    if(story.state.stripNoteLeft && !heightStripTaken)paragraphs.push(copyText('workorder.bus'));
-    return [...paragraphs,copyText('main.busending.6')].join('\n\n');
+    return paragraphs.join('\n\n');
+}
+function morningPickup() {
+    scene.beginMorning();
+    reader.classList.add('morning');
+    const visit=scene.morning, s=story.state;
+    const hasKey=story.carried().includes('key');
+    const canCollectPaper=s.wellScrapPlace==='booth';
+    const returnActions=[[copyText('main.ending.14'),close],[copyText('main.titlesettings.3'),title]];
+    const atCar=()=>{
+        visit.view=visit.seat || 'car';scene.frameInspection();
+        const together=s.records.includes('family_reply_sent');
+        const actions=[...returnActions];
+        if((!together || visit.seat) && s.stripNoteLeft && !s.heightStripTaken && (!hasKey || visit.returnedKey)){
+            actions.unshift([copyText('morning.week'),()=>{
+                reader.classList.remove('morning');
+                open(copyText('morning.weekTitle'),copyText('workorder.bus'),returnActions,copyText('main.ending.15'));
+                $('reader-body').prepend(recordPhoto('repaired-height-strip',copyText('morning.weekTitle')));
+            }]);
+        }
+        if(together && !visit.seat){
+            for(const [label,seat] of [['morning.takeWheel','driver'],['morning.giveWheel','passenger']]){
+                actions.unshift([copyText(label),()=>{visit.seat=seat;atCar();}]);
+            }
+        }
+        if(s.records.includes('wagon_handle') && !visit.triedHandle && !visit.seat){
+            actions.unshift([copyText('morning.handle'),()=>{
+                visit.triedHandle=true;scene.handleTime=.76;audio.latch();atCar();
+            }]);
+        }
+        const line=visit.seat ? 'morning.'+visit.seat : visit.triedHandle ? 'morning.unlocked' : together ? 'morning.carWithYu' : 'morning.car';
+        open(copyText('main.busending.6'),copyText(line),actions,copyText('morning.date'));
+    };
+    const atWindow=text=>{
+        const choices=[];
+        if(hasKey && !visit.returnedKey){
+            choices.push([copyText('morning.handKey'),()=>{
+                visit.returnedKey=true;audio.latch();scene.syncState();atWindow(copyText('workorder.bringKey'));
+            }]);
+        }
+        if(canCollectPaper && !visit.tookPaper){
+            choices.push([copyText('morning.takePaper'),()=>{
+                visit.tookPaper=true;audio.paper();scene.syncState();atWindow(copyText('well.booth.morning'));
+            }]);
+        }
+        choices.push([copyText('morning.toCar'),atCar]);
+        open(copyText('morning.window'),text,choices,copyText('morning.date'));
+    };
+    atWindow(s.records.includes('bridge_parking')?copyText('bridge.pickup',copyText('villagelane.wagon-registration')):copyText('morning.arrive'));
 }
 function ending(choice, memoryPlace) {
     if (!story.depart(choice,memoryPlace)) return;
@@ -573,7 +618,9 @@ function ending(choice, memoryPlace) {
     if(choice==='remember' && story.state.rememberPlace==='bridge') {
         endingText=copyText('main.ending.13');
     }
-    open({ stay: copyText('main.ending.stay'), leave: copyText('courtyardmap.bus_notice.location'), wake: copyText('main.ending.wake'), remember: copyText('main.ending.remember') }[choice], endingText, [[copyText('main.ending.14'), close], [copyText('main.titlesettings.3'), title]], copyText('main.ending.15'));
+    const actions=[[copyText('main.ending.14'),close],[copyText('main.titlesettings.3'),title]];
+    if(choice==='leave')actions.unshift([copyText('morning.return'),morningPickup]);
+    open({ stay: copyText('main.ending.stay'), leave: copyText('courtyardmap.bus_notice.location'), wake: copyText('main.ending.wake'), remember: copyText('main.ending.remember') }[choice], endingText, actions, copyText('main.ending.15'));
 }
 function inspectWorkOrder(){
     const item=game.WORLD_MAP.interactables.find(entry=>entry.id==='repair_order');
@@ -1217,6 +1264,7 @@ window.addEventListener('keydown', event => {
     }
     if ((event.code==='KeyB' || event.code==='KeyH') && !/INPUT|SELECT|TEXTAREA/.test(event.target?.tagName)) {
         event.preventDefault();
+        if(scene.morning)leaveInspection(false);
         if(event.code==='KeyB') reader.open && $('reader-title').textContent===copyText('main.backpack.5') ? close() : backpack();
         else guidance(); return;
     }
@@ -1324,10 +1372,10 @@ try {
             if(scene?.inspectionKind==='wellSeat')$('well-seat-call').hidden=!scene.watch?.canCallFromDoorway?.();
             if(mode==='game'){
                 const phase=scene.watch?.phase;
-                const music=phase==='film'?null:phase==='chase'?'chase':story.state.memory?'memory':position.z>4.5?'road':'home';
+                const music=scene.morning?'road':phase==='film'?null:phase==='chase'?'chase':story.state.memory?'memory':position.z>4.5?'road':'home';
                 audio.setScore(music);
             }
-            audio.update(position, paused, story.state.memory || 'house');
+            audio.update(position, paused, scene.morning?'morning':story.state.memory || 'house');
             if (!paused) {
                 if(!$('arrival-controls').hidden && Math.hypot(position.x-scene.map.roadStart.x,position.z-scene.map.roadStart.z)>4)$('arrival-controls').hidden=true;
                 story.visitPosition(position);

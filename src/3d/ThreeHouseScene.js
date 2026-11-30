@@ -104,7 +104,7 @@
                 this.nightSky = texture;
                 this.scene.environment = texture;
                 this.scene.backgroundIntensity = .19;
-                if (!this.story.state.memory) this.scene.background = texture;
+                if (!this.story.state.memory && !this.morning) this.scene.background = texture;
                 this.materials.paving.envMap = texture; this.materials.paving.envMapIntensity = .57;
                 this.materials.paving.needsUpdate = true;
             }, undefined, () => this.onAssetError?.('night-court'));
@@ -626,6 +626,12 @@
         syncState(immediate = false, delta = 0) {
             const s = this.story.state;
             this.parkingNote.visible=s.records.includes('bridge_parking');
+            this.parkingNote.rotation.z=(this.morning?-1:1)*Math.PI/2-.08;
+            this.nightLedger.visible=!this.morning;
+            if(this.morningRegister){
+                this.morningRegister.sheet.visible=!!this.morning;
+                if(this.morning)this.morningRegister.write(s.records.includes('key_board'),this.morning.returnedKey || s.keyAtBooth);
+            }
             this.wiperInk.opacity = s.records.includes('glass_impression') ? 0.49 : 0.90;
             this.documents?.syncTear();
             game.syncStoreys(this,s,this.storeysReady && !immediate ? delta : undefined);this.storeysReady=true;
@@ -651,7 +657,7 @@
             this.swingLeaf('front_gate',this.frontHinge,this.frontDoorSpec,s.arrival==='home',delta,immediate);
             this.repairNote.visible=s.stripNoteLeft;
             this.heightStrip.visible = !s.heightStripTaken;
-            this.houseKey.visible = s.keyAtBooth || s.arrival !== 'gate' && !(s.arrival === 'home' && s.records.includes('key_board'));
+            this.houseKey.visible = this.morning?.returnedKey || s.keyAtBooth || s.arrival !== 'gate' && !(s.arrival === 'home' && s.records.includes('key_board'));
             this.portrait.sync(immediate);
             this.wheels.forEach((wheel, i) => {
                 if (immediate) this.wheelTargets[i] = s.wheels[i] * Math.PI / 2;
@@ -726,7 +732,38 @@
             this.inspectionKind = 'document'; this.controls.clear();
             if (entering) this.documents.begin(id); else this.documents.frame();
         }
+        beginMorning() {
+            this.inspectionReturn=this.controls.snapshot();
+            this.inspectionFov=this.camera.fov;
+            this.inspectionKind='morning';
+            this.controls.clear();
+            this.morning={view:'counter',returnedKey:false,tookPaper:false,background:this.scene.background,
+                fog:this.scene.fog?.color.clone()};
+            this.changeDutyShift?.(true);
+            this.scene.background=new THREE.Color(0xcbd3ce);
+            this.scene.fog?.color.setHex(0xcbd3ce);
+            this.frameInspection();
+        }
         frameInspection() {
+            if(this.inspectionKind==='morning'){
+                const car=this.morning.view==='car';
+                if(this.morning.seat){
+                    const x=this.morning.seat==='driver' ? -2.60 : -1.70;
+                    this.camera.position.set(x,1.32,29.65);
+                    this.camera.lookAt(x-.04,1.03,25.65);
+                }else if(this.morning.triedHandle){
+                    this.camera.position.set(.10,1.36,31.32);
+                    this.camera.lookAt(-1.18,.89,30.66);
+                }else if(car){
+                    this.camera.position.set(.87,1.56,32.55);
+                    this.camera.lookAt(-2.01,.66,29.90);
+                }else{
+                    this.camera.position.set(1.83,1.91,21.48);
+                    this.camera.lookAt(3.04,.86,21.44);
+                }
+                this.camera.fov=car?53:59;
+                this.camera.updateProjectionMatrix();return;
+            }
             if (this.inspectionKind === 'wellSeat') {
                 this.camera.position.set(6.40,1.04,-20.30);
                 this.camera.lookAt(-3,1.05,-22);this.camera.fov=49;this.camera.updateProjectionMatrix();
@@ -738,6 +775,12 @@
         endInspection() {
             const pose = this.inspectionReturn;
             if (!pose) return;
+            if(this.morning){
+                this.changeDutyShift?.(false);
+                this.scene.background=this.nightSky || this.morning.background;
+                if(this.morning.fog)this.scene.fog.color.copy(this.morning.fog);
+                this.morning=null;
+            }
             if (this.inspectionKind === 'portrait') this.portrait.end();
             if (this.inspectionKind === 'phone') this.phone.end();
             if (this.inspectionKind === 'document') this.documents.end();
@@ -757,8 +800,8 @@
                 const t=.76-this.handleTime;
                 this.rearHandle.rotation.z=1.05*THREE.MathUtils.smoothstep(t,0,.21)*(1-THREE.MathUtils.smoothstep(t,.49,.76));
             }
-            this.laneRain.visible = this.camera.position.z > 3.8 && !this.story.state.memory;
-            this.hemisphere.intensity = this.laneRain.visible ? .79 : 1.8;
+            this.laneRain.visible = !this.morning && this.camera.position.z > 3.8 && !this.story.state.memory;
+            this.hemisphere.intensity = this.morning ? 3.1 : this.laneRain.visible ? .79 : 1.8;
             if (this.laneRain.visible && !this.reducedMotion?.matches) this.laneRain.position.y = -((-this.laneRain.position.y+delta*4.8)%1.3);
             this.controls.update(delta);
             if(this.loadStoreyModels && !this.story.state.memory && this.story.state.opened && this.camera.position.x < -4) this.loadStoreyModels();

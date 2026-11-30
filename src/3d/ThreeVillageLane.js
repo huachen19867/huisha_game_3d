@@ -58,7 +58,16 @@
             headrest.scale.set(.15,.087,.068);
         }
         h.box('dash',[1.64,.16,.32],[0,1.02,-.67],inside,undefined,car);
-        h.mesh('steering-wheel',new THREE.TorusGeometry(.172,.021,9,30),rubber,[-.45,1.145,-.49],undefined,car).rotation.x=-.5;
+        const steering=new THREE.Group();
+        steering.position.set(-.45,1.145,-.49);steering.rotation.x=-.5;car.add(steering);
+        h.mesh('steering-wheel',new THREE.TorusGeometry(.172,.021,12,44),rubber,[0,0,0],undefined,steering);
+        const hub=h.mesh('wheel-center',new THREE.SphereGeometry(1,20,12),inside,[0,0,.006],undefined,steering);
+        hub.scale.set(.078,.054,.035);
+        for(const angle of [-1.23,1.23,Math.PI]){
+            const spoke=h.box('wheel-spoke',[.031,.145,.022],[.109*Math.sin(angle),.109*Math.cos(angle),0],inside,undefined,steering);
+            spoke.rotation.z=-angle;
+        }
+        bar('steering-column',[-.45,1.14,-.50],[-.45,1.01,-.69],.043,rubber);
         const reflectorMat=new THREE.MeshStandardMaterial({color:0xc5beb0,metalness:.65,roughness:.27,side:THREE.DoubleSide,
             emissive:0xffce82,emissiveIntensity:.30,flatShading:true});
         const filament=new THREE.MeshBasicMaterial({color:0xffebbb});
@@ -189,6 +198,47 @@
         }
     }
 
+    function morningRegister(h) {
+        const canvas=document.createElement('canvas');
+        canvas.width=1024;canvas.height=660;
+        const ctx=canvas.getContext('2d'), texture=new THREE.CanvasTexture(canvas);
+        texture.colorSpace=THREE.SRGBColorSpace;
+        texture.anisotropy=h.renderer.capabilities.getMaxAnisotropy();
+        h.textures.push(texture);
+        const sheet=h.mesh('morning-duty-register',new THREE.PlaneGeometry(.69,.46),
+            new THREE.MeshBasicMaterial({map:texture,toneMapped:false}),[2.99,1.081,21.1],'duty_book',undefined,false);
+        sheet.rotation.set(-Math.PI/2,0,-Math.PI/2);
+        sheet.visible=false;
+        let previous;
+        return {
+            sheet,
+            write(issued,returned){
+                const entry=returned?'returned':issued?'issued':'blank';
+                if(entry===previous)return;
+                previous=entry;
+                ctx.fillStyle='#d5c6a6';ctx.fillRect(0,0,1024,660);
+                const fold=ctx.createLinearGradient(481,0,542,0);
+                fold.addColorStop(0,'#d5c6a6');fold.addColorStop(.45,'#ac9a7c');fold.addColorStop(.52,'#bca98a');fold.addColorStop(1,'#d5c6a6');
+                ctx.fillStyle=fold;ctx.fillRect(481,0,61,660);
+                const columns=copyText('morning.columns').split('　');
+                for(const left of [27,542]){
+                    ctx.strokeStyle='#938b79';ctx.lineWidth=2;
+                    for(let row=0;row<9;row++)ctx.strokeRect(left,131+row*51,452,51);
+                    for(const x of [left+142,left+290]){ctx.beginPath();ctx.moveTo(x,131);ctx.lineTo(x,590);ctx.stroke();}
+                    ctx.fillStyle='#544e43';ctx.font='28px SimSun, serif';ctx.textAlign='center';
+                    columns.forEach((value,i)=>ctx.fillText(value,left+73+i*150,166));
+                }
+                ctx.font='34px SimSun, serif';ctx.fillText(copyText('morning.register'),253,95);
+                if(issued || returned){
+                    ctx.fillStyle='#38475c';ctx.font='32px KaiTi, serif';
+                    copyText('morning.entry').split('　').forEach((value,i)=>ctx.fillText(value,100+i*150,221));
+                    if(returned)ctx.fillText(copyText('morning.mark'),404,220);
+                }
+                texture.needsUpdate=true;
+            }
+        };
+    }
+
     game.buildVillageLane = function (h) {
         const m = h.materials;
         h.villageGlass=[0x997447,0x435253,0x4e4c3d].map((color,i)=>new THREE.MeshStandardMaterial({
@@ -286,7 +336,8 @@
         game.buildClerk(h);
         h.box('duty-canopy',[2.4,.15,3.4],[3.52,2.79,21],m.roof||m.darkWood);
         h.label('duty-sign',copyText('housemap.clerk_holdall.location'),[1.64,.42],[2.66,2.55,21],[0,-Math.PI/2,0],'duty_book');
-        h.label('open-ledger',copyText('villagelane.open-ledger'),[.69,.46],[2.99,1.079,21.1],[-Math.PI/2,0,Math.PI/2],'duty_book');
+        if(h.renderer?.isWebGLRenderer)h.morningRegister=morningRegister(h);
+        h.nightLedger=h.label('open-ledger',copyText('villagelane.open-ledger'),[.69,.46],[2.99,1.079,21.1],[-Math.PI/2,0,Math.PI/2],'duty_book');
         const cabinet=new THREE.Group();
         cabinet.position.set(3.48,1.57,21.82); cabinet.rotation.y=-Math.PI/2; h.scene.add(cabinet);
         for (const x of [-.42,.42]) h.box('key-stand-foot',[.052,.23,.13],[x,-.42,0],m.wood,'key_board',cabinet);

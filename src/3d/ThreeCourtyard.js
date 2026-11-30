@@ -286,7 +286,7 @@
         }
         syncWell(immediate,delta){
             const h=this.house,s=h.story.state,phase=h.watch?.phase;
-            this.boothScrap.visible=s.wellScrapPlace==='booth';
+            this.boothScrap.visible=s.wellScrapPlace==='booth' && !h.morning?.tookPaper;
             this.rimScrap.visible=s.wellEscaped && s.wellScrapPlace==='rim' && (phase==='quiet' || h.watch?.hemTorn===true);
             if(!this.scrapPrint.map && h.watch?.coat?.material?.map){
                 this.scrapPrint.map=h.watch.coat.material.map;this.scrapPrint.needsUpdate=true;

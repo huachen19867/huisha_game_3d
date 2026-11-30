@@ -14,6 +14,7 @@
     class ThreeAudio {
         constructor() {
             this.muted = false; this.volume = 1; this.musicMix=.72;this.rainMix=.43; this.distance = 0; this.steps = 0; this.turns = 0; this.samples = new Map();
+            this.morning = { surface: 'concrete', rain: 0, cutoff: 2500 };
             this.indoor = { surface: 'wood', rain: 0.04, cutoff: 650 };
         }
         start() {
@@ -169,6 +170,7 @@
         release() { this.latch(); this.knock(); }
         chime() { this.tone(528, 1.2, 0.14); }
         soundscape(position, space) {
+            if(space==='morning')return this.morning;
             return game.MEMORIES?.[space]?.audio || game.WORLD_MAP?.audioZones?.find(zone =>
                 position.x >= zone.xMin && position.x <= zone.xMax && position.z >= zone.zMin && position.z <= zone.zMax)?.audio || this.indoor;
         }
