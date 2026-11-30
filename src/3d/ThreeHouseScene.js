@@ -732,6 +732,13 @@
             this.inspectionKind = 'document'; this.controls.clear();
             if (entering) this.documents.begin(id); else this.documents.frame();
         }
+        beginRescueView() {
+            this.inspectionReturn=this.controls.snapshot();
+            this.inspectionFov=this.camera.fov;
+            this.inspectionKind='rescue';
+            this.controls.clear();
+            this.frameInspection();
+        }
         beginMorning() {
             this.inspectionReturn=this.controls.snapshot();
             this.inspectionFov=this.camera.fov;
@@ -745,6 +752,14 @@
             this.frameInspection();
         }
         frameInspection() {
+            if(this.inspectionKind==='rescue'){
+                const wagon=this.crashWagon;
+                this.camera.position.copy(wagon.localToWorld(new THREE.Vector3(-.45,1.33,-.04)));
+                const target=this.lookingAtBridge
+                    ? wagon.parent.localToWorld(new THREE.Vector3(-3.43,.91,3.79))
+                    : wagon.parent.localToWorld(new THREE.Vector3(-2.66,.79,-5.7));
+                this.camera.lookAt(target);this.camera.fov=65;this.camera.updateProjectionMatrix();return;
+            }
             if(this.inspectionKind==='morning'){
                 const car=this.morning.view==='car';
                 if(this.morning.seat){
@@ -781,6 +796,7 @@
                 if(this.morning.fog)this.scene.fog.color.copy(this.morning.fog);
                 this.morning=null;
             }
+            this.lookingAtBridge=false;
             if (this.inspectionKind === 'portrait') this.portrait.end();
             if (this.inspectionKind === 'phone') this.phone.end();
             if (this.inspectionKind === 'document') this.documents.end();

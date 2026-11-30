@@ -59,7 +59,7 @@
         }
         h.box('dash',[1.64,.16,.32],[0,1.02,-.67],inside,undefined,car);
         const steering=new THREE.Group();
-        steering.position.set(-.45,1.145,-.49);steering.rotation.x=-.5;car.add(steering);
+        steering.name='steering-assembly';steering.position.set(-.45,1.145,-.49);steering.rotation.x=-.5;car.add(steering);
         h.mesh('steering-wheel',new THREE.TorusGeometry(.172,.021,12,44),rubber,[0,0,0],undefined,steering);
         const hub=h.mesh('wheel-center',new THREE.SphereGeometry(1,20,12),inside,[0,0,.006],undefined,steering);
         hub.scale.set(.078,.054,.035);

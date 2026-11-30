@@ -69,6 +69,7 @@ async function boot(saved, preferences) {
                         this.outsideLight = { intensity: 4 }; this.doorMechanism = new game.ThreeDoorMechanism(this); this.doorMechanism.build();
                         this.courtyard = new game.ThreeCourtyard(this); this.courtyard.build(); this.wheels = [];
                         const crash = new THREE.Group(); crash.position.set(...[game.MEMORIES.crash.center[0], 0, game.MEMORIES.crash.center[1]]);
+                        this.crashWagon=new THREE.Group();crash.add(this.crashWagon);
                         crash.userData.memorySpace = 'crash'; this.scene.add(crash); this.phone = new game.ThreePhone(this); this.phone.build(crash);
                         const school = new THREE.Group(); school.position.x = game.MEMORIES.school.center[0]; school.userData.memorySpace = 'school'; this.scene.add(school);
                         this.documents = new game.ThreeDocument(this); this.documents.build(school);
@@ -669,7 +670,13 @@ try {
     ui.click('再听车门外的人');assert.doesNotMatch(ui.$('reader-body').textContent,/带子剪开/);ui.key('KeyE');assert.equal(ui.scene.story.state.departure,null);
     ui.inspect('crash_belt');ui.key('KeyE');
     ui.inspect('rescue_light');ui.click('听车门外的人说完');assert.match(ui.$('reader-body').textContent,/带子剪开/);
-    ui.click('捏他的手两下，醒来'); assert.equal(ui.$('reader-title').textContent, '破茧');
+    ui.click('捏一下他的手');assert.equal(ui.scene.story.state.departure,null);
+    ui.click('先不决定，继续观察');ui.inspect('rescue_light');ui.click('听车门外的人说完');
+    assert.doesNotMatch(ui.$('reader-actions').textContent,/再捏一下/);
+    ui.click('捏一下他的手');ui.click('再捏一下，睁开眼睛');assert.equal(ui.$('reader-title').textContent,'破茧');
+    ui.click('提起刹车前看见的人影');assert.match(ui.$('reader-body').textContent,/桥头/);
+    assert.equal(ui.scene.story.state.departure,'wake');assert.equal(ui.scene.inspectionKind,'rescue');assert.ok(ui.scene.lookingAtBridge);
+    ui.click('留在现场回看');assert.equal(ui.scene.inspectionReturn,null);
     ui.inspect('bridge_post');ui.key('KeyE');
     ui.inspect('rescue_light');ui.click('听母亲说完');ui.click('回想灶间');ui.click('端起碗，留在灶间');
     assert.match(ui.$('reader-body').textContent,/最后几根面/);

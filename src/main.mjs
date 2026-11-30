@@ -139,7 +139,7 @@ function open(title, text, actions = [], eyebrow = copyText('main.open')) {
     updateStatus();
 }
 function close() {
-    if(scene?.morning)leaveInspection(false);
+    if(scene?.morning || scene?.inspectionKind==='rescue')leaveInspection(false);
     reader.close(); document.body.append(noticeHost); scene?.controls?.clear();
     if (mode === 'game' && !scene.inspectionReturn) resumeWorld();
     else if (lastFocus?.isConnected) lastFocus.focus?.({ preventScroll: true });
@@ -471,7 +471,7 @@ function updateLock(message) {
 function leaveInspection(restoreFocus = true) {
     if (!scene?.inspectionReturn) return;
     $('well-seat').hidden=true;
-    reader.classList.remove('morning');
+    reader.classList.remove('scene-caption');
     scene.endInspection(); $('lock-inspector').hidden = true; $('water-inspector').hidden = true; $('portrait-inspector').hidden = true; $('phone-inspector').hidden = true; $('document-inspector').hidden = true; $('hud').classList.remove('inspecting');
     for (const kind of ['phone', 'document']) { $(`${kind}-reading`).replaceChildren(); $(`${kind}-reading`).hidden = true; }
     touches.clear(); updateTouch();
@@ -551,7 +551,7 @@ function busEnding() {
 }
 function morningPickup() {
     scene.beginMorning();
-    reader.classList.add('morning');
+    reader.classList.add('scene-caption');
     const visit=scene.morning, s=story.state;
     const hasKey=story.carried().includes('key');
     const canCollectPaper=s.wellScrapPlace==='booth';
@@ -562,7 +562,7 @@ function morningPickup() {
         const actions=[...returnActions];
         if((!together || visit.seat) && s.stripNoteLeft && !s.heightStripTaken && (!hasKey || visit.returnedKey)){
             actions.unshift([copyText('morning.week'),()=>{
-                reader.classList.remove('morning');
+                reader.classList.remove('scene-caption');
                 open(copyText('morning.weekTitle'),copyText('workorder.bus'),returnActions,copyText('main.ending.15'));
                 $('reader-body').prepend(recordPhoto('repaired-height-strip',copyText('morning.weekTitle')));
             }]);
@@ -635,6 +635,15 @@ function ending(choice, memoryPlace, heat) {
         actions.unshift([copyText('supper.wash'),()=>{
             audio.water('fill');
             open(copyText('main.ending.stay'),copyText('supper.sleeve'),finish,copyText('main.ending.15'));
+        }]);
+    }
+    if(choice==='wake'){
+        scene.beginRescueView();reader.classList.add('scene-caption');
+        const finish=[...actions];
+        actions.unshift([copyText('rescue.askBridge'),()=>{
+            scene.lookingAtBridge=true;scene.frameInspection();
+            const checked=story.state.records.includes('bridge_driver');
+            open(copyText('main.ending.wake'),copyText(checked?'rescue.driver':'rescue.bridge'),finish,copyText('main.ending.15'));
         }]);
     }
     if(choice==='leave')actions.unshift([copyText('morning.return'),morningPickup]);
@@ -1064,10 +1073,15 @@ function inspect(item) {
     if (item.finalChoice) {
         const bridge=story.state.records.includes('bridge_post');
         const leave=[copyText('main.inspect.19'),close];
+        const squeezeOnce=()=>{
+            open(copyText('main.inspect.22'),copyText('rescue.first'),[
+                [copyText('main.inspect.24'),()=>ending('wake')],
+                [copyText('main.inspect.25'),()=>home(bridge)],leave]);
+        };
         const roadside=()=>{
             const touch=story.state.records.includes('crash_belt')?copyText('main.inspect.20'):copyText('main.inspect.21');
             open(copyText('main.inspect.22'),touch+'\n\n'+copyText('main.inspect.23'),[
-                [copyText('main.inspect.24'),()=>ending('wake')],[copyText('main.inspect.25'),()=>home(bridge)],leave]);
+                [copyText('rescue.squeeze'),squeezeOnce],[copyText('main.inspect.25'),()=>home(bridge)],leave]);
         };
         const home=onBridge=>open(onBridge?copyText('main.inspect.26'):copyText('main.inspect.27'),onBridge
             ? copyText('main.inspect.28')
@@ -1296,7 +1310,7 @@ window.addEventListener('keydown', event => {
     }
     if ((event.code==='KeyB' || event.code==='KeyH') && !/INPUT|SELECT|TEXTAREA/.test(event.target?.tagName)) {
         event.preventDefault();
-        if(scene.morning)leaveInspection(false);
+        if(scene.morning || scene.inspectionKind==='rescue')leaveInspection(false);
         if(event.code==='KeyB') reader.open && $('reader-title').textContent===copyText('main.backpack.5') ? close() : backpack();
         else guidance(); return;
     }

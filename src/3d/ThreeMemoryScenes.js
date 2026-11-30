@@ -174,9 +174,10 @@
                 bent.rotation.y=side*.72;bent.rotation.x=-side*.36;
             }
             const wagon=new THREE.Group();wagon.name='crashed-wagon';root.add(wagon);
+            h.crashWagon=wagon;
             wagon.position.set(-2.65,-.045,0);wagon.rotation.order='YXZ';wagon.rotation.set(-.075,Math.PI/2,.025);
             for (const part of h.villageCar.children) {
-                if((!part.isMesh && part.name!=='wagon-headlamp' && part.name!=='rear-handle-hinge') || part.name==='wiper-pigment' || part.name==='driver-window-glass') continue;
+                if((!part.isMesh && part.name!=='wagon-headlamp' && part.name!=='rear-handle-hinge' && part.name!=='steering-assembly') || part.name==='wiper-pigment' || part.name==='driver-window-glass') continue;
                 const copy=part.clone();copy.traverse(child=>{child.userData.item='crash_belt';});wagon.add(copy);
                 if(part.name==='front-bumper') {copy.rotation.z=-.13;copy.position.y-=.08;}
             }
@@ -238,7 +239,11 @@
                 h.cylinder(`rescue-lens-${side}`, 0.13, 0.13, 0.14, [side * 0.9, 1.2, -7], lens, 'rescue_light', root);
                 const light = new THREE.PointLight(side === -1 ? 0xe0573e : 0x7baec9, 5, 8, 1.6); light.position.set(side * 0.9, 1.4, -7); root.add(light);
             }
-            h.label('crash-return-sign', copyText('memoryjournal.show.3'), [1.1, 0.32], [0, 1.4, 7.2], [0, Math.PI, 0], 'crash_return', root);
+            this.returnSign=h.label('crash-return-sign', copyText('memoryjournal.show.3'), [1.1, 0.32], [0, 1.4, 7.2], [0, Math.PI, 0], 'crash_return', root);
+            this.searchLamp=new THREE.SpotLight(0xffe7c7,28,14,.19,.52,1.4);
+            this.searchLamp.position.set(-1.45,1.34,1.4);
+            root.add(this.searchLamp,this.searchLamp.target);this.searchLamp.visible=false;
+            this.searchTime=0;
             const returnLight = new THREE.PointLight(0xc1d4de, 12, 13, 1.6); returnLight.position.set(0, 3, 3); root.add(returnLight);
             const workLight=new THREE.PointLight(0xffedd4,12,9,1.7);workLight.position.set(-.5,2.65,-2);root.add(workLight);
         }
@@ -259,6 +264,16 @@
         }
         sync(delta) {
             const h = this.house, space = h.story.state.memory;
+            if(this.searchLamp){
+                const searching=space==='crash' && h.inspectionKind==='rescue' && h.lookingAtBridge;
+                this.searchLamp.visible=!!searching;
+                this.returnSign.visible=h.inspectionKind!=='rescue';
+                this.searchTime=searching ? Math.min(1,this.searchTime+delta*.72) : 0;
+                if(searching){
+                    const t=h.reducedMotion?.matches ? 1 : THREE.MathUtils.smoothstep(this.searchTime,0,1);
+                    this.searchLamp.target.position.set(-3.4,.31+.39*t,1.9+1.91*t);
+                }
+            }
             if (space === 'hospital' && this.tinLid) {
                 const angle = h.story.state.fareTinOpen ? -1.93 : 0;
                 this.tinLid.rotation.x = this.lastSpace !== space || !delta || h.reducedMotion?.matches
