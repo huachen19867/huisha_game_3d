@@ -692,10 +692,26 @@ function ending(choice, memoryPlace, heat) {
     if(choice==='leave')actions.unshift([copyText('morning.return'),morningPickup]);
     open({ stay: copyText('main.ending.stay'), leave: copyText('courtyardmap.bus_notice.location'), wake: copyText('main.ending.wake'), remember: copyText('main.ending.remember') }[choice], endingText, actions, copyText('main.ending.15'));
 }
+function issueGateKey() {
+    const phase = story.state.arrival;
+    if (!['letter', 'ledger', 'keys'].includes(phase)) return;
+    story.record('key_board');
+    story.advanceArrival(phase, 'gate');
+    scene.syncState();
+    audio.latch();
+    open(copyText('main.inspectvillage.20'), copyText('main.inspectvillage.21'), [[copyText('main.inspectvillage.22'), close]]);
+}
 function inspectWorkOrder(){
     const item=game.WORLD_MAP.interactables.find(entry=>entry.id==='repair_order');
     const s=story.state,actions=[];
     if(!s.records.includes(item.id))story.record(item.id);
+    if (['letter', 'ledger', 'keys'].includes(s.arrival)) {
+        actions.push([copyText('workorder.claimKey'), () => {
+            open(item.title, copyText('workorder.confirmAddress'), [
+                [copyText('workorder.sign'), issueGateKey], [copyText('chapter-ui.household'), close]
+            ]);
+        }]);
+    }
     if(s.stripNoteLeft || (s.records.includes('wall_marks') && !s.heightStripTaken)){
         actions.push([copyText(s.stripNoteLeft?'workorder.remove':'workorder.add'),()=>{
             s.stripNoteLeft=!s.stripNoteLeft;
@@ -731,14 +747,17 @@ function inspectVillage(item) {
             if(!story.state.records.includes('clerk_contact')){
                 choices.push([copyText('post.saveContact'),()=>read('clerk_contact',[back,giveBack,leave])]);
             }
-            read('post_counterfoil',[...choices,giveBack,leave]);
+            read('post_counterfoil',[...choices,askAddress,giveBack,leave]);
         };
         const seenSlip=story.state.records.some(id=>id==='post_counterfoil'||id==='forwarding_slip');
+        const askAddress = [copyText('post.askAddress'), () => {
+            open(item.title, copyText('post.returnAddress'), [[copyText('main.inspectvillage.9'), readSlip], leave]);
+        }];
         const askAboutPost=story.state.clerkExplainedPost?[copyText(seenSlip?'clerk.readSlip':'main.inspectvillage.9'),readSlip]:
             [copyText('main.inspectvillage.6'),()=>{
                 story.state.clerkExplainedPost=true;story.save();
-                open(copyText('main.inspectvillage.7'),copyText('main.inspectvillage.8'),[
-                    [copyText('main.inspectvillage.9'),readSlip],[copyText('main.inspectvillage.12'),close]]);
+                open(copyText('main.inspectvillage.7'),copyText(story.state.records.includes('car_envelope')?'main.inspectvillage.8':'post.askUnopened'),[
+                    askAddress, [copyText('main.inspectvillage.9'),readSlip],[copyText('main.inspectvillage.12'),close]]);
             }];
         const discuss=(id)=>{
             const account=game.WORLD_MAP.interactables.find(entry=>entry.id===id);
@@ -846,10 +865,9 @@ function inspectVillage(item) {
     else if (item.id === 'key_board' && phase === 'keys') {
         const choose = number => {
             if (number === 6) {
-                story.record('key_board'); story.advanceArrival('keys','gate'); scene.syncState(); audio.latch();
-                open(copyText('main.inspectvillage.20'), copyText('main.inspectvillage.21'), [[copyText('main.inspectvillage.22'), close]]);
+                issueGateKey();
             } else {
-                open(copyText('main.inspectvillage.23'), copyText('main.inspectvillage.24'), [[copyText('main.inspectvillage.25'),()=>inspectVillage(game.WORLD_MAP.interactables.find(entry=>entry.id==='duty_book'))],[copyText('main.inspectvillage.26'), () => inspectVillage(item)], [copyText('main.inspectvillage.11'), close]]);
+                open(copyText('main.inspectvillage.23'), copyText(story.state.clerkKnowsAddress?'main.inspectvillage.24':'clerk.checkNumber'), [[copyText('main.inspectvillage.25'),()=>inspectVillage(game.WORLD_MAP.interactables.find(entry=>entry.id==='duty_book'))],[copyText('main.inspectvillage.26'), () => inspectVillage(item)], [copyText('main.inspectvillage.11'), close]]);
             }
         };
         open(item.title, item.text + copyText('main.inspectvillage.27'), [9,6,16].map(n => [copyText('main.inspectvillage.28', n), () => choose(n)]));

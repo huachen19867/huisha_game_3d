@@ -203,6 +203,7 @@ try {
     ui.click('看窗口那张修屋回执');assert.doesNotMatch(ui.$('reader-actions').textContent,/夹张便条/);
     ui.click('返回');ui.inspect('clerk');ui.click('这封信是谁寄的？');
     assert.ok(!ui.scene.story.state.records.includes('forwarding_slip'));
+    ui.click('问他地址是从哪儿抄的');assert.match(ui.$('reader-body').textContent,/修屋回执/);
     ui.click('接过寄件底单');assert.match(ui.$('reader-body').textContent,/0317/);
     assert.ok(ui.scene.story.state.records.includes('post_counterfoil'));
     assert.ok(!ui.scene.story.state.records.includes('forwarding_slip'));
@@ -228,6 +229,14 @@ try {
     assert.ok(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).state.keyAtBooth);
     ui.click('告辞');ui.inspect('duty_book');assert.match(ui.$('reader-body').textContent,/李明　已还/);
     ui.click('返回');ui.inspect('clerk');ui.click('再借一下六号钥匙');assert.ok(ui.scene.story.carried().includes('key'));
+    ui.destroy();ui=await boot(JSON.stringify({version:1,arrival:'letter',chapterEdition:2}),savedPreferences);
+    ui.$('begin').click();ui.inspect('repair_order');ui.click('指着回执上的六号领钥匙');ui.key('KeyE');
+    assert.equal(ui.scene.story.state.arrival,'letter');assert.ok(!ui.scene.story.carried().includes('key'));
+    ui.inspect('clerk');ui.click('看窗口那张修屋回执');ui.click('指着回执上的六号领钥匙');ui.click('在六号后面签名');
+    ui.click('收好钥匙');const byReceipt=new ui.window.Huisha3D.ThreeStory(ui.window.localStorage);
+    assert.equal(byReceipt.state.arrival,'gate');assert.ok(byReceipt.carried().includes('key'));
+    assert.ok(!byReceipt.state.records.includes('duty_book') && !byReceipt.state.records.includes('car_envelope'));
+    ui.inspect('clerk');ui.click('这封信是谁寄的？');assert.match(ui.$('reader-body').textContent,/昨天有封信从村里寄来/);
     // Existing hall saves start at their original pose and keep the old discovery history.
     ui.destroy(); ui = await boot(JSON.stringify({version:1,position:{x:0,z:3.4,yaw:Math.PI,pitch:0}}),savedPreferences); ui.$('begin').click();
     ui.key('KeyM'); assert.equal(ui.$('reader-title').textContent, '探索地图');

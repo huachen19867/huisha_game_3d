@@ -487,6 +487,8 @@
                 };
                 if(nearby[area]) return {text:nearby[area]};
             }
+            if (['letter', 'ledger', 'keys'].includes(s.arrival) && s.records.includes('repair_order'))
+                return { text: copyText('workorder.keyHint') };
             if (this.arrivalTask()) return { text: this.arrivalTask() };
             if (this.state.memory) return this.memoryGuidance(stage);
             if (this.state.waterSolved && !this.state.photoFiled || this.state.courtyard && !this.state.calibrated) return { text: this.objective() };
