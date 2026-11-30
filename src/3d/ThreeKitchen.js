@@ -191,10 +191,8 @@
             this.dripTime+=delta;
             if (this.dripTime>=period) {
                 this.dripTime-=period; this.dripCount++;
-                if(!s.leakMuffled){
-                    const pan=(-Math.cos(h.controls.yaw)*dx+Math.sin(h.controls.yaw)*dz)/Math.max(1,distance);
-                    h.onKitchenDrip?.(.49*(1-distance/20),pan);
-                }
+                const pan=(-Math.cos(h.controls.yaw)*dx+Math.sin(h.controls.yaw)*dz)/Math.max(1,distance);
+                h.onKitchenDrip?.(s.leakMuffled?0:.49*(1-distance/20),pan);
             }
             const untilImpact=intervals[this.dripCount%intervals.length]-this.dripTime;
             const fall=Math.max(0,1-untilImpact/.72);

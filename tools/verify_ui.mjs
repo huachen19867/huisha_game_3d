@@ -295,6 +295,12 @@ try {
     ui.click('回到地图'); assert.deepEqual([...ui.scene.story.state.records], beforeMapRecords);
     ui.click('继续探索');
     ui.inspect('coffin'); ui.click('放入摘记');
+    ui.inspect('wall_marks');ui.click('在墙边听一会儿');
+    ui.scene.onKitchenDrip(.1,0);assert.ok(!ui.scene.story.state.records.includes('corridor_drip'));
+    ui.scene.onFrame({x:0,z:0},true);ui.scene.onKitchenDrip(.1,0);assert.ok(!ui.scene.story.state.records.includes('corridor_drip'));
+    ui.inspect('wall_marks');ui.click('在墙边听一会儿');
+    ui.scene.onKitchenDrip(.1,0);ui.scene.onKitchenDrip(.1,0);
+    assert.ok(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).state.records.includes('corridor_drip'));
     ui.inspect('wall_marks');
     assert.equal(ui.document.querySelector('#reader-actions [data-pin-record]').disabled, true, 'a full comparison requires an explicit removal');
     ui.click('打开手记');
@@ -367,6 +373,10 @@ try {
     ui.$('well-seat-remember').click();ui.$('well-seat-leave').click();
     assert.deepEqual({...ui.scene.playerSnapshot()},standingPose);
     ui.inspect('leak_basin');ui.click('把抹布垫进盆底');
+    ui.scene.onFrame(ui.scene.camera.position,true);ui.scene.onKitchenDrip(0,0);
+    assert.ok(!ui.scene.story.state.records.includes('basin_quiet'));
+    ui.inspect('leak_basin');ui.click('等下一滴水落下来');ui.scene.onKitchenDrip(0,0);
+    assert.ok(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).state.records.includes('basin_quiet'));
     assert.equal(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).state.leakMuffled,true);
     ui.inspect('rice_bowl');assert.equal(ui.scene.story.state.riceStage,'empty');
     assert.ok(!ui.scene.story.state.records.includes('rice_bowl'));

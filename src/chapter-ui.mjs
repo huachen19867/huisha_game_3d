@@ -108,10 +108,16 @@ export function household(context,item) {
     } else if(item.id==='cellar_keyring'){
         open(item.title,s.gear.includes('coffinKey')?copyText('chapter-ui.household.33'):item.text,s.gear.includes('coffinKey')?[back]:[[copyText('chapter-ui.household.34'),()=>obtain('coffinKey')],back]);
     } else if(item.id==='leak_basin') {
-        open(item.title,s.leakMuffled?copyText('chapter-ui.household.35'):item.text,[
-            [s.leakMuffled?copyText('chapter-ui.household.36'):copyText('chapter-ui.household.37'),()=>{
-                s.leakMuffled=!s.leakMuffled; redraw(); close();
-            }],back]);
+        const description=s.leakMuffled?copyText('chapter-ui.household.35'):item.text;
+        const canCompare=s.records.includes('corridor_drip') && !s.records.includes('basin_quiet');
+        const actions=[[copyText(s.leakMuffled?'chapter-ui.household.36':'chapter-ui.household.37'),()=>{
+            s.leakMuffled=!s.leakMuffled; redraw(); close();
+            if(s.leakMuffled && canCompare)context.startListening(item,1);
+        }]];
+        if(s.leakMuffled && canCompare)actions.unshift([copyText('hall.watchDrop'),()=>{
+            close();context.startListening(item,1);
+        }]);
+        open(item.title,description,[...actions,back]);
     } else if(item.id==='rice_bowl') {
         if (s.riceStage==='covered') {
             s.riceStage='empty'; story.save(); scene.syncState(); audio.latch();

@@ -92,6 +92,8 @@
                 text: copyText('housemap.portrait.text') },
             { id: 'wall_marks', title: copyText('housemap.wall_marks.title'), position: { x: 1.1, y: 1.45, z: -7.1 }, radius: 1.65,
                 text: copyText('housemap.wall_marks.text') },
+            { id:'corridor_drip',title:copyText('hall.soundTitle'),area:'corridor',location:copyText('housemap.wall_marks.title'),inventoryOnly:true,
+                position:{x:1.1,y:1.45,z:-7.1},text:copyText('hall.heard') },
             { id: 'height_stitch', title: copyText('housemap.height_stitch.title'), area: 'corridor', location: copyText('housemap.height_stitch.location'), inventoryOnly: true, position: {x:1.1,y:1.45,z:-7.1},
                 text: copyText('housemap.height_stitch.text') },
             { id: 'lock', title: copyText('housemap.lock.title'), position: { x: 0, y: 1.42, z: -11.19 }, radius: 1.8,

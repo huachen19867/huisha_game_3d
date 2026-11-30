@@ -30,6 +30,7 @@
     site('matchbox',copyText('westroom.matchbox'),'workshop',-16.52,1.04,-17.58,copyText('westroom.matchbox.2'),{requiresState:'wardrobeOpen'});
     site('rice_bowl',copyText('westroom.rice_bowl'),'kitchen',10,1.08,-18.65,copyText('westroom.rice_bowl.2'),{journal:false});
     site('leak_basin',copyText('westroom.leak_basin'),'kitchen',7.24,.47,-18.65,copyText('westroom.leak_basin.2'));
+    site('basin_quiet',copyText('hall.basinTitle'),'kitchen',7.24,.47,-18.65,copyText('hall.basin'),{inventoryOnly:true});
     block('basin-stool',6.98,7.50,-18.91,-18.39);
     game.buildWestRoom = function(h) {
         const m=h.materials;

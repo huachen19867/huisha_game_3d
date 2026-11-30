@@ -57,6 +57,7 @@ const memoryJournal = new game.ThreeMemoryJournal({ story, open, close, knownRec
     journal: () => journal(!!scene?.inspectionReturn), onReturn: returnMemory,
     onSolved: () => { audio.chime(); scene.syncState(); updateStatus(); } });
 const inputGuide = copyText('main.inputguide');
+let listeningSite=null, remainingDrops=0;
 let stopDrive, replayOnly = false, restoreMouse = false;
 let mode = 'title', scene, lastFocus, saveTimer, portraitUiState, documentUiState;
 const isPaused = () => mode !== 'game' || reader.open || document.hidden || scene?.watch?.phase==='film' || !!scene?.inspectionReturn;
@@ -113,6 +114,7 @@ function resumeWorld() {
     restoreMouse = false;
 }
 function open(title, text, actions = [], eyebrow = copyText('main.open')) {
+    listeningSite=null;
     $('arrival-controls').hidden=true;
     if (!reader.open) {
         lastFocus = document.activeElement;
@@ -936,7 +938,7 @@ function inspect(item) {
     item = presentRecord(item);
     ['lock', 'water_station'].includes(item.id) ? audio.knock() : audio.paper();
     if (['car_envelope','clerk','duty_book','key_board','front_gate'].includes(item.id) && inspectVillage(item)) return;
-    if (household({story,scene,open,close,audio,inspectUniform,readRecord},item)) return;
+    if (household({story,scene,open,close,audio,inspectUniform,readRecord,startListening},item)) return;
     if(item.id==='well_grip' || item.id==='yard_well' || item.id==='well_seat'){
         if(scene.watch?.phase==='chase'){
             open(item.title,copyText('main.inspect'),[[copyText('main.inspect.2'),close]]);return;
@@ -975,10 +977,17 @@ function inspect(item) {
             if (!taken) preloadHeightStitch();
             audio.paper(); scene.syncState(); close();
         };
-        if (taken) open(copyText('interaction.showprompt.3'), copyText('main.inspect.6'), [
-            [copyText('main.inspect.7'), move], [copyText('main.inspect.8'), close]
-        ]);
-        else readRecord(story.state.leakMuffled ? item : {...item,text:item.text+copyText('main.inspect.text')}, [[copyText('main.inspect.9'), move], [copyText('main.inspect.10'), close]]);
+        const choices=[[copyText(taken?'main.inspect.7':'main.inspect.9'),move]];
+        if(!story.state.leakMuffled){
+            choices.push([copyText('hall.listen'),()=>{
+                close();
+                startListening(item,2);
+                showToast(copyText('hall.wait'));
+            }]);
+        }
+        choices.push([copyText(taken?'main.inspect.8':'main.inspect.10'),close]);
+        if(taken)open(copyText('interaction.showprompt.3'),copyText('main.inspect.6'),choices);
+        else readRecord(item,choices);
         return;
     }
     if(item.id==='paper_mask' || item.id==='wiper_print'){
@@ -1194,6 +1203,13 @@ $('lock-leave').addEventListener('click', () => leaveInspection());
 $('lock-records').addEventListener('click', () => journal(true));
 $('lock-hint').addEventListener('click', () => guidance(0, true));
 let toastTimer;
+function startListening(site,drops){
+    listeningSite=site;remainingDrops=drops;
+}
+function withinListeningDistance(){
+    const {position,radius}=listeningSite;
+    return Math.hypot(scene.camera.position.x-position.x,scene.camera.position.z-position.z)<=radius;
+}
 function showToast(message){
     clearTimeout(toastTimer);$('toast').textContent=message;$('toast').hidden=false;
     toastTimer=setTimeout(()=>{$('toast').hidden=true;},5000);
@@ -1300,7 +1316,7 @@ document.querySelectorAll('[data-move]').forEach(button => {
 });
 $('touch-jump').addEventListener('click', () => scene.controls.jump());
 window.addEventListener('blur', () => { touches.clear(); updateTouch(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { touches.clear(); updateTouch(); save(); audio.pause(); } else if (mode === 'game' || mode === 'drive') audio.start(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { listeningSite=null;touches.clear(); updateTouch(); save(); audio.pause(); } else if (mode === 'game' || mode === 'drive') audio.start(); });
 window.addEventListener('pagehide', event => {
     save();
     if (event.persisted) { audio.pause(); return; }
@@ -1316,7 +1332,14 @@ try {
             if(volume>0 && !audio.sample('impactWood_light_000',volume,pan))audio.tone(184,.11,volume*.21);
         },
         onKitchenDrip: (volume,pan) => {
-            if (!audio.sample('impactMetal_light_001',volume,pan)) audio.tone(1030,.13,volume*.23);
+            if (volume>0 && !audio.sample('impactMetal_light_001',volume,pan)) audio.tone(1030,.13,volume*.23);
+            if(!listeningSite || !withinListeningDistance())return;
+            if(--remainingDrops>0){showToast(copyText('hall.first'));return;}
+            const atBasin=listeningSite.id==='leak_basin';
+            listeningSite=null;
+            const id=atBasin?'basin_quiet':'corridor_drip';
+            if(!story.state.records.includes(id))story.record(id);
+            showToast(copyText(atBasin?'hall.basin':'hall.heard'));updateStatus();
         },
         onWatchEvent: (kind, pan) => {
             const panel = $('yard-watch');
@@ -1369,6 +1392,7 @@ try {
         },
         onAssetError: name => { assetErrors.add(name); updateLoadStatus(); },
         onFrame: (position, paused) => {
+            if(listeningSite && (paused || !withinListeningDistance()))listeningSite=null;
             if(scene?.inspectionKind==='wellSeat')$('well-seat-call').hidden=!scene.watch?.canCallFromDoorway?.();
             if(mode==='game'){
                 const phase=scene.watch?.phase;

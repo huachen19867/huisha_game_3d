@@ -415,7 +415,7 @@
             if(area==='yard' && !s.records.includes('yard_well')) return copyText('story.headline.14');
             if(s.courtyard) return !s.calibrated ? copyText('story.headline.15') : copyText('story.headline.16');
             if (!s.opened && s.lamp === 'altar' && s.records.includes('key_board') && !s.records.includes('wall_marks')) return copyText('story.headline.17');
-            if (!s.opened && s.lamp === 'altar' && s.records.includes('wall_marks')) return copyText('story.headline.18');
+            if (!s.opened && s.lamp === 'altar' && s.records.includes('corridor_drip')) return copyText('story.headline.18');
             return s.opened ? copyText('story.headline.19') : copyText('story.headline.20');
         }
         objective() {
@@ -445,6 +445,7 @@
             if (this.state.ending || this.state.opened) return copyText('story.objective.20');
             if (this.state.lamp === 'out') return copyText('story.objective.21');
             if (this.state.lamp === 'lit') return copyText('story.objective.22');
+            if (this.state.records.includes('key_board') && !this.state.records.includes('wall_marks')) return copyText('story.headline.17');
             if (this.state.records.includes('lock')) return copyText('story.objective.23');
             return copyText('story.objective.24');
         }
