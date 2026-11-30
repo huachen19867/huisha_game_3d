@@ -36,7 +36,7 @@
             back: { title: copyText('postcard.backTitle'), text: copyText('postcard.message') }
         } },
         hospital_record: { title: copyText('memorymap.hospital_record.title'), space: 'hospital', position: [2.3, 1.004, -3.27], introducedRevision: 2, style: 'medical', faces: {
-            front: { title: copyText('memorymap.hospital_record.title.2'), lines: [copyText('memorymap.hospital_record.title'), copyText('memorymap.hospital_record.lines'), copyText('memorymap.hospital_record.lines.2')], text: copyText('memorymap.hospital_record.text') },
+            front: { title: copyText('memorymap.hospital_record.title.2'), lines: [copyText('memorymap.hospital_record.title'), copyText('hospital.patient'), copyText('memorymap.hospital_record.lines'), copyText('memorymap.hospital_record.lines.2')], text: copyText('memorymap.hospital_record.text') },
             back: { title: copyText('memorymap.hospital_record.title.3'), lines: [copyText('memorymap.hospital_record.lines.3'), copyText('memorymap.hospital_record.lines.4'), copyText('memorymap.hospital_record.lines.5')],
                 text: copyText('memorymap.hospital_record.text.2') }
         } },

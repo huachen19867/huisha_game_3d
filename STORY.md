@@ -191,6 +191,36 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 问周叔能不能留个电话
 
+`clinic.askClerk`
+
+问周叔替妈取药的事
+
+`clinic.pickupTitle`
+
+周叔去取药的那回
+
+`clinic.pickup`
+
+「叔，县医院那张单子上，代取药的人写的是您。您去过？」
+
+「去过一回。你妈把病历本给我，我进城买锁芯，顺路就取了。回来碰上你爸，他伸手要接。」
+
+`clinic.askHandoff`
+
+问他把药给了谁
+
+`clinic.handoffTitle`
+
+药袋交到谁手里了
+
+`clinic.handoff`
+
+「那您给他了？」
+
+「没。你妈说给她留着，她自己来拿。我就在这儿等。她买完豆腐过来，手上滴着水，叫我帮她把药塞进篮子底下。」
+
+「还有那个本子，差点叫我带回家。她走到村口又折回来找我。」
+
 `post.contactTitle`
 
 周叔的手机号
@@ -1409,7 +1439,11 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 `memorymap.hospital_record.text`
 
-初诊日期：二〇一二年八月二十三日。
+姓名：王秀兰。初诊日期：二〇一二年八月二十三日。
+
+`hospital.patient`
+
+姓名　王秀兰
 
 `memorymap.hospital_record.title.3`
 
@@ -1421,15 +1455,15 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 `memorymap.hospital_record.lines.4`
 
-反复检查
+九月六日　复查
 
 `memorymap.hospital_record.lines.5`
 
-长期用药
+九月二十日　续用原方
 
 `memorymap.hospital_record.text.2`
 
-后续栏里是反复检查与长期用药的记录。那时候，你还没有铁路职院签发录取通知，更没有离家。
+九月六日那行只写了「复查」。隔了两个礼拜，医生又添了一行：「九月二十日　续用原方」。
 
 `memorymap.hospital_plan.title`
 
@@ -1449,13 +1483,13 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 `memorymap.hospital_plan.signature`
 
-母
+王秀兰
 
 `memorymap.hospital_plan.text`
 
 二〇一四年八月二十日。
 
-患者签字是母亲的名字。
+患者签字：王秀兰。
 
 `memorymap.hospital_plan.title.3`
 
@@ -1481,7 +1515,7 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 「九月起本人按月复诊。代取药联系人：周福生（邻居）。联系电话见挂号页。」
 
-周字写小了些，刚好挤进联系人那一格。
+联系人那一栏填的是村口值班的周叔。
 
 `memorymap.school.title.2`
 
@@ -1553,7 +1587,7 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 `memorymap.plan.quote`
 
-二〇一四年八月二十日。…患者签字是母亲的名字。
+二〇一四年八月二十日。…患者签字：王秀兰。
 
 `memorymap.clock.title`
 
@@ -1654,9 +1688,9 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 `memorymap.hospital`
 
-初诊日期：二〇一二年八月二十三日。
+姓名：王秀兰。初诊日期：二〇一二年八月二十三日。
 
-后续栏里是反复检查与长期用药的记录。那时候，你还没有收到录取通知，更没有离家。
+后续栏里还有几次看诊的日期和用药记录。
 
 `memorymap.hospital.2`
 
@@ -1668,7 +1702,7 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 「九月起本人按月复诊。代取药联系人：周福生（邻居）。联系电话见挂号页。」
 
-患者签字是母亲的名字。周字写小了些，刚好挤进联系人那一格。
+患者签字：王秀兰。联系人那一栏填的是村口值班的周叔。
 
 `memorymap.hospital.4`
 

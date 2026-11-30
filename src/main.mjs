@@ -770,6 +770,14 @@ function inspectVillage(item) {
             open(item.title,answer,[...actions,back,leave]);
         }];
         const questions=[];
+        if (story.hasDocumentFace('hospital_plan', 'back')) {
+            questions.push([copyText('clinic.askClerk'), () => {
+                const back = [copyText('main.inspectvillage.13'), returnToClerk];
+                open(copyText('clinic.pickupTitle'), copyText('clinic.pickup'), [
+                    [copyText('clinic.askHandoff'), () => discuss('clinic_handoff')], back, leave
+                ]);
+            }]);
+        }
         if(story.state.wellEscaped){
             const topic=story.state.wellScrapPlace==='booth'?'well.booth.title':'well.booth.ask';
             questions.push([copyText(topic),()=>talkAboutWell(item,returnToClerk,leave)]);

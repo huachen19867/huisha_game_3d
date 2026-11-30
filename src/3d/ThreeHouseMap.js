@@ -54,6 +54,8 @@
                 text:copyText('housemap.forwarding_slip.text') },
             { id:'post_counterfoil', title:copyText('post.slipTitle'), inventoryOnly:true, location:copyText('housemap.clerk_holdall.location'), area:'lane', position:{x:2.98,y:1.08,z:21.15},
                 text:copyText('post.slipText') },
+            { id:'clinic_handoff', title:copyText('clinic.handoffTitle'), inventoryOnly:true, area:'lane', location:copyText('housemap.clerk_holdall.location'),
+                position:{x:3.20,y:1.64,z:20.38}, text:copyText('clinic.handoff') },
             { id:'clerk_contact', title:copyText('post.contactTitle'), inventoryOnly:true, location:copyText('housemap.clerk_holdall.location'), area:'lane', position:{x:3.20,y:1.64,z:20.38},
                 text:copyText('post.contactText') },
             { id:'clerk_old_key', title:copyText('post.oldKeyTitle'), inventoryOnly:true, location:copyText('housemap.clerk_holdall.location'), area:'lane', position:{x:3.20,y:1.64,z:20.38},
