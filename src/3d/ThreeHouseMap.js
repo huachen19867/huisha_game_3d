@@ -62,6 +62,8 @@
                 position:{x:3.20,y:1.64,z:20.38}, text:copyText('clerk.bridgeCall') },
             { id:'repair_order',title:copyText('workorder.title'),area:'lane',location:copyText('housemap.clerk_holdall.location'),
                 position:{x:2.87,y:1.07,z:20.22},radius:1.90,text:copyText('workorder.face') },
+            { id:'booth_scrap',title:copyText('well.booth.title'),area:'lane',location:copyText('housemap.clerk_holdall.location'),
+                position:{x:2.70,y:1.046,z:21.92},radius:2.1,journal:false,requiresOpen:true,requiresState:'wellEscaped',text:copyText('well.booth.onCounter') },
             { id: 'clerk', title: copyText('housemap.clerk.title'), location: copyText('housemap.wiper_print.location'), area: 'lane', position: {x:3.20,y:1.64,z:20.38}, radius:2.65,
                 text: copyText('housemap.clerk.text') },
             { id: 'duty_book', title: copyText('housemap.duty_book.title'), area: 'lane', position: {x: 2.62, y: 1.1, z: 21.1}, radius: 2.2,

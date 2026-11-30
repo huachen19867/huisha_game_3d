@@ -228,7 +228,16 @@
                 const hole=h.mesh('stitch-hole',new THREE.CircleGeometry(.0022,12),eye,underside(col,row,.0004).toArray(),'yard_well',this.rimScrap,false);
                 hole.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3().fromBufferAttribute(scrap.attributes.normal,row*25+col).negate());
             }
-            this.rimScrap.visible=false;
+            const counterSite=h.map.interactables.find(item=>item.id==='booth_scrap');
+            this.boothScrap=this.rimScrap.clone(true);
+            this.boothScrap.name='bridal-paper-on-counter';
+            this.boothScrap.traverse(part=>{part.userData.item=counterSite.id;});
+            const {x,y,z}=counterSite.position;
+            this.boothScrap.position.set(x,y,z);
+            this.boothScrap.rotation.y=Math.PI/2;
+            this.boothScrap.visible=this.rimScrap.visible=false;
+            h.scene.add(this.boothScrap);
+            counterSite.targetObject=this.boothScrap;
             for(const x of [-3.62,-2.38])h.box('well-windlass-upright',[.115,1.31,.14],[x,1.06,-22.15],m.darkWood,'yard_well');
             const drum=h.cylinder('well-windlass',.105,.105,1.51,[-3,1.61,-22.15],m.wood,'yard_well');drum.rotation.z=Math.PI/2;
             this.wellCrank=new THREE.Group();this.wellCrank.position.set(-2.25,1.61,-22.15);h.scene.add(this.wellCrank);
@@ -277,7 +286,8 @@
         }
         syncWell(immediate,delta){
             const h=this.house,s=h.story.state,phase=h.watch?.phase;
-            this.rimScrap.visible=s.wellEscaped && !s.wellScrapTaken && (phase==='quiet' || h.watch?.hemTorn===true);
+            this.boothScrap.visible=s.wellScrapPlace==='booth';
+            this.rimScrap.visible=s.wellEscaped && s.wellScrapPlace==='rim' && (phase==='quiet' || h.watch?.hemTorn===true);
             if(!this.scrapPrint.map && h.watch?.coat?.material?.map){
                 this.scrapPrint.map=h.watch.coat.material.map;this.scrapPrint.needsUpdate=true;
                 this.scrapPulp.map=h.watch.head.getObjectByName('effigy-painted-face').material.map;

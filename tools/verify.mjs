@@ -279,10 +279,13 @@ house.createArchitecture(); house.createProps(); await house.loadModels();
     assert.ok(well.phase==='quiet' && !well.root.visible && cues.includes('submerged'));
     assert.ok(well.hemTorn && well.coat.geometry.drawRange.count<well.coat.geometry.index.count);
     rig.isPaused=()=>false;rig.inspectionKind=null;
-    rig.story.state.bucketParked=true;rig.story.state.wellScrapTaken=true;rig.story.save();
+    rig.story.state.bucketParked=true;rig.story.state.wellScrapPlace='carried';rig.story.save();
     well.begin();well.release();well.update(.05);
     assert.ok(new game.ThreeStory(storage).state.bucketParked,'replaying the chase preserves the settled bucket');
     assert.ok(well.hemTorn && new game.ThreeStory(storage).carried().includes('wellScrap'));
+    const legacySave=JSON.parse(storage.getItem('huisha.3d.homecoming.v1'));
+    delete legacySave.wellScrapPlace;legacySave.wellScrapTaken=true;
+    assert.ok(new game.ThreeStory({getItem:()=>JSON.stringify(legacySave)}).carried().includes('wellScrap'));
     well.root.removeFromParent();
     console.log('Well cutscene, skip, physical pursuit, return to threshold and saved escape passed.');
 }
@@ -499,7 +502,7 @@ function flood(origin = game.MEMORIES[story.state.memory]?.start || game.WORLD_M
 }
 const roadside = flood(game.WORLD_MAP.roadStart);
 assert.ok(roadside.every(p => p.z > 4.4), 'the locked front door blocks entry');
-for (const item of game.WORLD_MAP.interactables.filter(item => !item.inventoryOnly && ['lane','porch'].includes(item.area))) verifyReachable(item,roadside);
+for (const item of game.WORLD_MAP.interactables.filter(item => !item.inventoryOnly && !item.requiresOpen && ['lane','porch'].includes(item.area))) verifyReachable(item,roadside);
 story.state.arrival = 'home'; house.syncState(true); house.scene.updateMatrixWorld(true);
 const reachable = flood();
 assert.ok(reachable.some(p => p.z > 30), 'both porch seams are walkable after unlocking');
@@ -523,6 +526,10 @@ function verifyReachable(item, points) {
 for (const item of game.WORLD_MAP.interactables.filter(item => !item.inventoryOnly && !item.space && !item.requiresOpen && !item.requiresWater)) verifyReachable(item, reachable);
 story.state.wheels = [3, 2, 1]; story.unlock(); house.syncState(true); house.scene.updateMatrixWorld(true);
 const yardPoints = flood();
+story.state.wellEscaped=true;story.state.wellScrapPlace='booth';house.syncState(true);house.scene.updateMatrixWorld(true);
+verifyReachable(game.WORLD_MAP.interactables.find(item=>item.id==='booth_scrap'),roadside);
+assert.ok(house.courtyard.boothScrap.visible && !house.courtyard.rimScrap.visible);
+story.state.wellEscaped=false;story.state.wellScrapPlace='rim';house.syncState(true);
 const outside = yardPoints.find(p => p.z < -13.5);
 assert.ok(outside, 'door opening must make the ending area physically reachable');
 camera.position.set(0, 1.6, -12.9); camera.lookAt(new THREE.Vector3(0, 1.25, -13.9)); camera.updateMatrixWorld(true);

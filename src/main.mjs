@@ -546,6 +546,7 @@ function busEnding() {
     const hasKey=story.carried().includes('key');
     if(records.includes('clerk_contact'))paragraphs.push(copyText(hasKey?'main.busending.5':'clerk.busThanks'));
     else if(hasKey)paragraphs.push(copyText('workorder.bringKey'));
+    if(story.state.wellScrapPlace==='booth')paragraphs.push(copyText('well.booth.morning'));
     if(story.state.stripNoteLeft && !heightStripTaken)paragraphs.push(copyText('workorder.bus'));
     return [...paragraphs,copyText('main.busending.6')].join('\n\n');
 }
@@ -652,6 +653,10 @@ function inspectVillage(item) {
             open(item.title,answer,[...actions,back,leave]);
         }];
         const questions=[];
+        if(story.state.wellEscaped){
+            const topic=story.state.wellScrapPlace==='booth'?'well.booth.title':'well.booth.ask';
+            questions.push([copyText(topic),()=>talkAboutWell(item,returnToClerk,leave)]);
+        }
         if(phase==='letter' || (phase==='ledger' && !story.state.clerkKnowsAddress)){
             questions.push(showLetter,[copyText('clerk.sayAddress'),()=>{
                 story.state.clerkKnowsAddress=true;
@@ -807,6 +812,34 @@ function compareMask(atDoor,back,side){
     }
     $('reader-body').prepend(study);
 }
+function moveSkirtPaper(place) {
+    story.state.wellScrapPlace=place;
+    story.save();scene.syncState();audio.paper();
+}
+function inspectCounterPaper() {
+    if(story.state.wellScrapPlace!=='booth')return;
+    open(copyText('well.booth.title'),copyText('well.booth.onCounter'),[
+        [copyText('well.booth.retrieve'),()=>{moveSkirtPaper('carried');heldSkirtPaper(close);}],
+        [copyText('well.booth.leaveThere'),close]
+    ]);
+}
+function talkAboutWell(item,back,leave) {
+    if(story.state.wellScrapPlace==='booth'){inspectCounterPaper();return;}
+    const choices=[];
+    if(story.state.wellScrapPlace==='carried'){
+        choices.push([copyText('well.booth.show'),()=>{
+            story.record('scrap_binding');audio.paper();
+            open(item.title,copyText('well.booth.examine'),[
+                [copyText('well.booth.leave'),()=>{moveSkirtPaper('booth');inspectCounterPaper();}],
+                [copyText('well.scrap.stow'),back],leave
+            ]);
+            $('reader-body').prepend(recordPhoto('skirt-binding',copyText('well.scrap.backTitle')));
+        }]);
+    }
+    choices.push([copyText('main.inspectvillage.13'),back],leave);
+    const witnessed=story.state.records.includes('well_doorway_call');
+    open(item.title,copyText(witnessed?'well.booth.glance':'well.booth.escaped'),choices);
+}
 function heldSkirtPaper(back,reverse=false){
     const stow=[copyText('well.scrap.stow'),back];
     if(reverse){
@@ -847,6 +880,7 @@ function inspect(item) {
         if(known)readRecord(item,actions);else open(item.title,copyText('arrival.firstLook'),actions);
         return;
     }
+    if(item.id==='booth_scrap'){inspectCounterPaper();return;}
     if(item.id==='repair_order'){inspectWorkOrder();return;}
     if(story.toggleDoor(item.id)){
         audio.swingDoor(story.state.closedDoors.includes(item.id));
@@ -872,16 +906,16 @@ function inspect(item) {
         const text=s.bucketParked?copyText('well.grip.parked'):s.wellRopeFreed?copyText('well.grip.after'):item.text;
         const pull=s.wellEscaped?copyText('well.grip.replay'):s.wellRopeFreed?copyText('main.inspect.3'):copyText('main.inspect.4');
         const choices=[[pull,investigate],[copyText('main.inspect.5'),close]];
-        if(s.wellEscaped && scene.watch.phase==='quiet' && s.wellScrapTaken){
+        if(s.wellEscaped && scene.watch.phase==='quiet' && s.wellScrapPlace==='carried'){
             choices.unshift([copyText('well.scrap.replace'),()=>{
-                s.wellScrapTaken=false;story.save();scene.syncState();audio.paper();inspect(item);
+                moveSkirtPaper('rim');inspect(item);
             }]);
-        }else if(s.wellEscaped && scene.watch.phase==='quiet'){
+        }else if(s.wellEscaped && scene.watch.phase==='quiet' && s.wellScrapPlace==='rim'){
             choices.unshift([copyText('well.scrap.look'),()=>{
                 const scrap=game.WORLD_MAP.interactables.find(entry=>entry.id==='well_scrap');
                 story.record(scrap.id);audio.paper();
                 readRecord(scrap,[[copyText('well.scrap.take'),()=>{
-                    s.wellScrapTaken=true;story.save();scene.syncState();audio.paper();heldSkirtPaper(close);
+                    moveSkirtPaper('carried');heldSkirtPaper(close);
                 }],[copyText('well.scrap.back'),()=>inspect(item)],[copyText('main.inspect.5'),close]]);
             }]);
         }
@@ -913,7 +947,7 @@ function inspect(item) {
                     story.state.maskHung=true;scene.courtyard.syncMask();close();
                 };
                 const actions=[[copyText('main.lookatheightstrip.3'),()=>inspect(item)]];
-                if(story.state.wellScrapTaken)actions.push([copyText('well.scrap.compare'),()=>{
+                if(story.state.wellScrapPlace==='carried')actions.push([copyText('well.scrap.compare'),()=>{
                     story.record('scrap_binding');
                     show('scrap_and_mask',[[copyText('main.inspect.14'),flip],leave]);
                 }]);

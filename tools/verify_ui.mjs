@@ -567,6 +567,14 @@ try {
     ui.inspect('paper_mask');ui.click('翻看背面');ui.click('把裙纸放到纸脸旁边');
     assert.equal(ui.document.querySelectorAll('.scrap-comparison img').length,2);
     assert.ok(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).carried().includes('wellScrap'));ui.key('KeyE');
+    ui.inspect('clerk');ui.click('跟周叔说说井边的事');assert.doesNotMatch(ui.$('reader-body').textContent,/回头/);
+    ui.click('把井沿那片红纸递给他');ui.click('夹进手记');assert.ok(ui.scene.story.carried().includes('wellScrap'));ui.key('KeyE');
+    ui.scene.story.record('well_doorway_call');
+    ui.inspect('clerk');ui.click('跟周叔说说井边的事');assert.match(ui.$('reader-body').textContent,/回头/);
+    ui.click('把井沿那片红纸递给他');ui.click('留在窗口晾一晚');ui.click('让它接着晾');
+    assert.equal(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).state.wellScrapPlace,'booth');
+    ui.inspect('yard_well');assert.doesNotMatch(ui.$('reader-actions').textContent,/井沿上的红纸|把裙纸放回/);ui.key('KeyE');
+    ui.inspect('booth_scrap');ui.click('把红纸收回手记');ui.click('夹进手记');
     ui.inspect('yard_well');ui.click('把裙纸放回井沿');ui.key('KeyE');
     ui.inspect('paper_mask');ui.click('翻看背面');assert.doesNotMatch(ui.$('reader-actions').textContent,/把裙纸放到/);ui.key('KeyE');
     ui.$('map').click();ui.document.querySelector('[data-map-record="scrap_and_mask"]').click();
@@ -673,6 +681,7 @@ try {
     ui.click('问老吴九点十二分在哪儿');assert.match(ui.scene.story.conclusionFor('crash'),/九点半他才接过车钥匙/);assert.match(ui.$('reader-body').textContent,/九点半才接的车/);
     ui.click('回到车门口');ui.click('坐车下山');assert.equal(ui.scene.story.state.departure,'leave');
     assert.match(ui.$('reader-body').textContent,/明早能陪我再来趟村口/);
+    assert.doesNotMatch(ui.$('reader-body').textContent,/昨晚搁这儿的/);
     assert.doesNotMatch(ui.$('reader-body').textContent,/周叔/);
     assert.match(ui.$('reader-body').textContent,/矮一点的那个，是我妈/);
     assert.doesNotMatch(ui.$('reader-body').textContent,/墙换了新板/);
@@ -686,7 +695,9 @@ try {
     ui.inspect('repair_order');ui.click('给木工夹张便条');ui.click('把自己夹的便条抽走');
     assert.equal(ui.scene.story.state.stripNoteLeft,false);ui.click('给木工夹张便条');
     assert.equal(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).state.stripNoteLeft,true);
-    ui.click('返回');ui.inspect('road_exit');ui.click('坐车下山');
+    ui.click('返回');
+    ui.scene.story.state.wellEscaped=true;ui.scene.story.state.wellScrapPlace='booth';
+    ui.inspect('road_exit');ui.click('坐车下山');assert.match(ui.$('reader-body').textContent,/昨晚搁这儿的/);
     assert.match(ui.$('reader-body').textContent,/值班室留了车牌/);
     assert.match(ui.$('reader-body').textContent,/墙换了新板/);
     assert.doesNotMatch(ui.$('reader-body').textContent,/布带掉在过道/);

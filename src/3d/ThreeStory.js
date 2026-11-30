@@ -4,7 +4,7 @@
     const SAVE_KEY = 'huisha.3d.homecoming.v1';
     const symbols = [copyText('story.symbols'), copyText('story.symbols.2'), copyText('story.symbols.3'), copyText('story.symbols.4')];
     const freshState = () => ({ clerkKnowsAddress:false, clerkExplainedPost:false, askedAboutRoad:false, stripNoteLeft:false, keyAtBooth:false, closedDoors: [], arrival: 'intro', chapterEdition: 2, basketDown:false, cellarOpen:false, filterClear:false, sumpDrained:false, oldCoffinLatch:false, gear: [], wardrobeOpen: false, chestOpen: false, cardiganPlace: 'chest', calibrated: false, offerings: [], coffinCordsAside: false, coffinOpen: false, photoFiled:false, busCalled: false, records: [], pinnedRecords: [], visitedAreas: [], wheels: [0, 0, 0], opened: false, portrait: false, portraitBackRead: false, ending: false,
-        uniformTaken:false, courtyard: false, crossedYard: false, wellEscaped:false, wellScrapTaken:false, wellRopeFreed:false, bucketParked:false, wellGripOpen:false, maskHung:false, formJoined:false, buckets: [0, 0], waterSolved: false, departure: null, rememberPlace:null, position: null, lamp: 'altar', shielded: false,
+        uniformTaken:false, courtyard: false, crossedYard: false, wellEscaped:false, wellScrapPlace:'rim', wellRopeFreed:false, bucketParked:false, wellGripOpen:false, maskHung:false, formJoined:false, buckets: [0, 0], waterSolved: false, departure: null, rememberPlace:null, position: null, lamp: 'altar', shielded: false,
         memory: null, memoryReturn: null, phoneViews: [], documentViews: {}, fareTinOpen: false, familyLetterTaken:false, heightStripTaken: false, riceStage:'covered', porkOnRice:false, leakMuffled:false, stoveLit:false, legacySchoolSolved: false, reasoningRevision: 3, deductions: { school: false, hospital: false, crash: false }, drafts: {} });
     const validPose = pose => pose && [pose.x, pose.z, pose.yaw, pose.pitch].every(Number.isFinite);
     class ThreeStory {
@@ -140,7 +140,10 @@
                     for (const id of this.state.records) this.markArea(this.recordArea(id));
                     this.state.crossedYard = this.state.opened && (saved.crossedYard === true || this.state.waterSolved || this.state.visitedAreas.includes('kitchen'));
                     this.state.wellEscaped=this.state.opened && saved.wellEscaped===true;
-                    this.state.wellScrapTaken=this.state.wellEscaped && saved.wellScrapTaken===true;
+                    if (this.state.wellEscaped) {
+                        const place = saved.wellScrapPlace ?? (saved.wellScrapTaken === true ? 'carried' : 'rim');
+                        if (place === 'carried' || place === 'booth') this.state.wellScrapPlace = place;
+                    }
                     this.state.wellRopeFreed=this.state.wellEscaped || (this.state.opened && saved.wellRopeFreed===true);
                     this.state.wellGripOpen=this.state.opened && this.state.records.includes('well_grip') && saved.wellGripOpen===true;
                     this.state.bucketParked=this.state.wellEscaped && saved.bucketParked===true;
@@ -277,7 +280,7 @@
             }
             if(s.uniformTaken) ids.push('uniform');
             if(s.heightStripTaken) ids.push('heightStrip');
-            if(s.wellScrapTaken) ids.push('wellScrap');
+            if(s.wellScrapPlace==='carried') ids.push('wellScrap');
             if(s.records.includes('bend_photo') && !s.photoFiled) ids.push('roadPhoto');
             return ids;
         }
@@ -470,6 +473,7 @@
             if(!s.memory && s.opened) {
                 const has=id=>s.gear.includes(id);
                 const nearby={
+                    lane:s.wellScrapPlace==='carried' ? copyText('well.booth.showHint') : s.wellScrapPlace==='booth' ? copyText('well.booth.takeHint') : null,
                     yard:s.wellEscaped && !s.bucketParked ? copyText('well.grip.hint') : null,
                     attic:has('paper')?copyText('story.guidance.attic'):s.basketDown?copyText('story.guidance.attic.2'):copyText('story.guidance.attic.3'),
                     cellar:has('coffinKey')?copyText('story.guidance.cellar'):s.sumpDrained?copyText('story.guidance.cellar.2'):s.filterClear?copyText('story.guidance.cellar.3'):copyText('story.guidance.cellar.4'),
