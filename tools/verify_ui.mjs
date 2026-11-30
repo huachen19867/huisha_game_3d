@@ -548,8 +548,15 @@ try {
     assert.ok(fitted.state.formJoined && !fitted.state.records.includes('school_draft'));
     ui.inspect('school_draft');ui.$('document-flip').click();ui.scene.documents.update(1);ui.scene.onFrame(ui.scene.camera.position,true);
     ui.$('document-read').click();assert.doesNotMatch(ui.scene.story.documentText('school_draft'),/县里的机修班/);
+    assert.equal(ui.scene.story.canCompareSchoolForms(),false);assert.doesNotMatch(ui.$('document-reading').textContent,/把草表和录取通知对一对/);
     ui.$('document-flip').click();ui.scene.documents.update(1);ui.scene.onFrame(ui.scene.camera.position,true);
-    ui.$('document-read').click();assert.match(ui.scene.story.conclusionFor('school'),/也是这四个字/);
+    ui.$('document-read').click();assert.doesNotMatch(ui.scene.story.conclusionFor('school'),/也是这四个字/);
+    const compareForms = () => [...ui.$('document-reading').querySelectorAll('button')].find(b => b.textContent === '把草表和录取通知对一对').click();
+    compareForms();assert.equal(ui.$('reader-body').querySelectorAll('.family-sheet').length,2);
+    ui.click('记下第一志愿');assert.match(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).conclusionFor('school'),/也是这四个字/);
+    ui.$('reader-actions').querySelector('button').click();
+    compareForms();assert.doesNotMatch(ui.$('reader-actions').textContent,/记下第一志愿/);
+    ui.$('reader-actions').querySelector('button').click();
     ui.$('document-reading').querySelector('[data-read-deduce]').click();
     assert.match(ui.$('reader-body').textContent,/县里的机修班/);
     ui.click('回到厨房'); assert.deepEqual({ ...ui.scene.controls.snapshot() }, returnPose);
@@ -744,6 +751,9 @@ try {
     assert.ok(!ui.scene.story.state.records.includes('medicine_letter'));
     ui.click('把纸折好');ui.click('抽出信纸');assert.match(ui.$('reader-body').textContent,/九月二十一/);
     ui.click('翻手记，看寄回家的照片');assert.ok(ui.$('reader-body').querySelector('img[src$="school-postcard.webp"]'));
+    ui.click('把卡片背面和妈的信放在一起');
+    const mail = ui.$('reader-body').querySelectorAll('.family-sheet');
+    assert.match(mail[0].textContent,/九月二日/);assert.match(mail[1].textContent,/你姑/);
     ui.click('接着读妈的信');assert.match(ui.$('reader-body').textContent,/你姑/);
     assert.ok(!ui.scene.story.state.records.includes('family_reply'));
     ui.click('拿开两张十块，翻过信纸');assert.match(ui.$('reader-body').querySelector('.family-sheet.reverse').textContent,/饭票我已经买了/);

@@ -206,6 +206,18 @@ function lookAtHeightStrip() {
         }], [copyText('main.pocketletter'), backpack], [copyText('main.lookatheightstrip.4'), close]
     ]);
 }
+function showPaperPair(title, pages, choices) {
+    open(copyText(title), '', choices);
+    const pair = document.createElement('div');
+    pair.className = 'paper-pair';
+    for (const text of pages) {
+        const sheet = document.createElement('blockquote');
+        sheet.className = 'family-sheet';
+        sheet.textContent = text;
+        pair.append(sheet);
+    }
+    $('reader-body').append(pair);
+}
 function familyPacket(inBag=false){
     const s=story.state;
     const empty=s.familyLetterTaken && !inBag;
@@ -228,14 +240,24 @@ function familyPacket(inBag=false){
             }
         }
         if (id === 'medicine_letter' && story.hasDocumentFace('school_postcard','front')) {
-            choices.unshift([copyText('family.viewPostcard'), () => {
-                open(copyText('postcard.title'), copyText('postcard.photo'), [[copyText('family.returnLetter'), () => read(id)]]);
+            const returnLetter = [copyText('family.returnLetter'), () => read(id)];
+            const showPhoto = () => {
+                const photoActions = [returnLetter];
+                if (story.hasDocumentFace('school_postcard', 'back')) {
+                    photoActions.unshift([copyText('family.comparePost'), () => {
+                        audio.paper();
+                        showPaperPair('family.comparePost', [copyText('postcard.message'), item.writing],
+                            [[copyText('family.viewPostcard'), showPhoto], returnLetter]);
+                    }]);
+                }
+                open(copyText('postcard.title'), copyText('postcard.photo'), photoActions);
                 const image = document.createElement('img');
                 image.className = 'record-photo';
                 image.alt = copyText('postcard.photoTitle');
                 image.src = 'assets/art/school-postcard.webp';
                 $('reader-body').prepend(image);
-            }]);
+            };
+            choices.unshift([copyText('family.viewPostcard'), showPhoto]);
         }
         if(id==='family_stub' && s.records.includes('hospital_fare')){
             choices.unshift([copyText('family.compareAction'),()=>open(copyText('family.compareTitle'),copyText('family.compare'),[[copyText('family.fold'),back]])]);
@@ -394,7 +416,28 @@ function updateObjectReading(kind, record, space) {
             [[inspectionLabel(), resumeInspection], [copyText('main.updateobjectreading.2'), () => memoryJournal.show(space)], [copyText('memoryjournal.show.3'), returnMemory]]));
         const reason = document.createElement('button'); reason.type = 'button'; reason.textContent = copyText('main.updateobjectreading.2'); reason.dataset.readDeduce = space;
         reason.addEventListener('click', () => memoryJournal.show(space));
-        actions.append(expand, reason); evidenceJournal.appendPinAction(actions, record.id); host.append(actions);
+        actions.append(expand, reason);
+        if (['school_notice', 'school_draft'].includes(record.id) && scene.documents.visibleFace === 'front' && story.canCompareSchoolForms()) {
+            const compare = document.createElement('button');
+            compare.type = 'button';
+            compare.textContent = copyText('school.compareForms');
+            compare.addEventListener('click', () => {
+                const forms = ['school_draft', 'school_notice'].map(id => game.DOCUMENTS[id].faces.front.lines.join('\n'));
+                forms[0] += '\n\n' + copyText('document.drawdraft.2');
+                const choices = [[inspectionLabel(), resumeInspection]];
+                if (!story.state.schoolFormsCompared) {
+                    choices.unshift([copyText('school.keepComparison'), () => {
+                        story.state.schoolFormsCompared = true;
+                        story.save();
+                        open(copyText('school.compareForms'), copyText('story.conclusionfor.2'), [[inspectionLabel(), resumeInspection]]);
+                    }]);
+                }
+                audio.paper();
+                showPaperPair('school.compareForms', forms, choices);
+            });
+            actions.prepend(compare);
+        }
+        evidenceJournal.appendPinAction(actions, record.id); host.append(actions);
     }
     if (hadFocus) (kind === 'document' ? $('document-flip') : document.querySelector(`[data-phone-page="${scene.phone.page}"]`))?.focus({ preventScroll: true });
 }

@@ -5,7 +5,7 @@
     const symbols = [copyText('story.symbols'), copyText('story.symbols.2'), copyText('story.symbols.3'), copyText('story.symbols.4')];
     const freshState = () => ({ clerkKnowsAddress:false, clerkExplainedPost:false, askedAboutRoad:false, stripNoteLeft:false, keyAtBooth:false, closedDoors: [], arrival: 'intro', chapterEdition: 2, basketDown:false, cellarOpen:false, filterClear:false, sumpDrained:false, oldCoffinLatch:false, gear: [], wardrobeOpen: false, chestOpen: false, cardiganPlace: 'chest', calibrated: false, offerings: [], coffinCordsAside: false, coffinOpen: false, photoFiled:false, busCalled: false, records: [], pinnedRecords: [], visitedAreas: [], wheels: [0, 0, 0], opened: false, portrait: false, portraitBackRead: false, ending: false,
         uniformTaken:false, courtyard: false, crossedYard: false, wellEscaped:false, wellScrapPlace:'rim', wellRopeFreed:false, bucketParked:false, wellGripOpen:false, maskHung:false, formJoined:false, buckets: [0, 0], waterSolved: false, departure: null, rememberPlace:null, position: null, lamp: 'altar', shielded: false,
-        memory: null, memoryReturn: null, phoneViews: [], documentViews: {}, fareTinOpen: false, familyLetterTaken:false, heightStripTaken: false, riceStage:'covered', porkOnRice:false, leakMuffled:false, stoveLit:false, legacySchoolSolved: false, reasoningRevision: 3, deductions: { school: false, hospital: false, crash: false }, drafts: {} });
+        memory: null, memoryReturn: null, phoneViews: [], documentViews: {}, fareTinOpen: false, familyLetterTaken:false, heightStripTaken: false, riceStage:'covered', porkOnRice:false, leakMuffled:false, stoveLit:false, schoolFormsCompared: false, legacySchoolSolved: false, reasoningRevision: 3, deductions: { school: false, hospital: false, crash: false }, drafts: {} });
     const validPose = pose => pose && [pose.x, pose.z, pose.yaw, pose.pitch].every(Number.isFinite);
     class ThreeStory {
         constructor(storage) {
@@ -105,6 +105,7 @@
                     this.state.fareTinOpen = this.state.waterSolved && (saved.fareTinOpen === true || this.state.records.includes('hospital_fare'));
                     this.state.heightStripTaken = saved.heightStripTaken === true && this.state.records.includes('wall_marks');
                     this.state.formJoined=this.state.waterSolved && (saved.formJoined===true || this.state.records.includes('school_draft'));
+                    this.state.schoolFormsCompared = saved.schoolFormsCompared === true && this.canCompareSchoolForms();
                     this.state.pinnedRecords = [...new Set((Array.isArray(saved.pinnedRecords) ? saved.pinnedRecords : [])
                         .filter(id => this.state.records.includes(id)))].slice(0, 2);
                     const oldReceipt = Array.isArray(saved.records) && saved.records.includes('school_receipt')
@@ -342,6 +343,9 @@
             if (typeof id !== 'string' || !Object.hasOwn(game.MEMORY_CASES || {}, id)) return;
             this.state.drafts[id] = this.cleanDraft(id, evidence, interpretation, timeline === undefined ? this.state.drafts[id]?.timeline : timeline, this.state.drafts[id]?.questionChanged); this.save();
         }
+        canCompareSchoolForms() {
+            return ['school_notice', 'school_draft'].every(id => this.hasDocumentFace(id, 'front'));
+        }
         conclusionFor(id){
             if (id === 'school' && this.state.legacySchoolSolved && this.state.documentViews.school_postcard?.length !== 2)
                 return copyText('school.legacyConclusion');
@@ -349,7 +353,7 @@
             if (id === 'hospital' && this.state.records.includes('hospital_fare'))
                 return base + copyText('story.conclusionfor');
             if(id==='crash' && this.state.records.includes('bridge_driver_time'))return base+'\n\n'+copyText('handover.driverRecall');
-            if(id!=='school' || !this.hasDocumentFace('school_draft','front')) return base;
+            if(id!=='school' || !this.state.schoolFormsCompared) return base;
             return base+copyText('story.conclusionfor.2');
         }
         deduce(id) {

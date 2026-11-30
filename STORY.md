@@ -851,6 +851,10 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 翻手记，看寄回家的照片
 
+`family.comparePost`
+
+把卡片背面和妈的信放在一起
+
 `family.returnLetter`
 
 接着读妈的信
@@ -1226,6 +1230,14 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 `memorymap.school_notice.title.2`
 
 正面 · 录取专业与日期
+
+`school.compareForms`
+
+把草表和录取通知对一对
+
+`school.keepComparison`
+
+记下第一志愿
 
 `school.college`
 

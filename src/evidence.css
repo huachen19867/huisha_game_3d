@@ -19,6 +19,8 @@
     color: #253e65;
     background-color: #deceac;
 }
+.paper-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .8rem; align-items: start; }
+#reader-body .paper-pair .family-sheet { margin: 0; padding: 1rem; }
 .evidence-journal h3 { margin: 18px 0 10px; font-size: 16px; font-weight: normal; letter-spacing: 2px; }
 .evidence-instruction, .evidence-empty { color: var(--muted); font-size: 12px; line-height: 1.8; }
 .evidence-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
