@@ -307,7 +307,7 @@
             if (!this.state.waterSolved || this.state.memory || direction !== 'bridge') return false;
             this.state.busCalled = true; this.save(); return true;
         }
-        depart(choice,place) {
+        depart(choice,place,heat=true) {
             if (!this.state.waterSolved) return false;
             if (['wake', 'remember'].includes(choice)) {
                 if (!this.truthSolved() || this.state.memory !== 'crash') return false;
@@ -315,7 +315,7 @@
             if (choice === 'leave' && !this.state.busCalled) return false;
             if(choice==='remember' && place==='bridge' && !this.state.records.includes('bridge_post')) return false;
             this.state.rememberPlace=choice==='remember' ? (place==='bridge'?'bridge':'kitchen') : null;
-            if (choice === 'stay' && this.state.gear.includes('matches')) this.state.stoveLit = true;
+            if (choice === 'stay' && heat && this.state.gear.includes('matches')) this.state.stoveLit = true;
             this.state.departure = choice; this.save(); return true;
         }
         enterMemory(id, pose) {

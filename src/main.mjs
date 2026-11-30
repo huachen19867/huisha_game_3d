@@ -251,7 +251,7 @@ function familyPacket(inBag=false){
         actions.push([copyText(empty?'family.replace':'family.take'),()=>{
             s.familyLetterTaken=!empty;
             save();audio.paper();scene.courtyard.syncPacket(s);familyPacket();
-        }],[copyText('main.inspect.37'),close],[copyText(s.stoveLit || s.gear.includes('matches')?'main.inspect.38':'main.inspect.39'),()=>ending('stay')]);
+        }],[copyText('main.inspect.37'),close],...supperChoices());
     }
     open(copyText(empty?'family.emptyTitle':'family.packet'),copyText(empty?'family.empty':inBag?'family.inBag':'family.outside'),actions);
 }
@@ -597,30 +597,46 @@ function morningPickup() {
     };
     atWindow(s.records.includes('bridge_parking')?copyText('bridge.pickup',copyText('villagelane.wagon-registration')):copyText('morning.arrive'));
 }
-function ending(choice, memoryPlace) {
-    if (!story.depart(choice,memoryPlace)) return;
+function supperChoices(){
+    const s=story.state;
+    if(!s.waterSolved)return [];
+    const hot=[copyText('main.inspect.38'),()=>ending('stay',undefined,true)];
+    const cold=[copyText('main.inspect.39'),()=>ending('stay',undefined,false)];
+    if(s.stoveLit)return [hot];
+    return s.gear.includes('matches')?[hot,cold]:[cold];
+}
+function supperText(){
+    const s=story.state;
+    const meal=s.riceStage!=='served'?'supper.full':s.porkOnRice?'supper.beans':'supper.pork';
+    const lines=[];
+    if(story.carried().includes('rice'))lines.push(copyText('supper.setBowl'));
+    else if(s.stoveLit && !s.offerings.includes('rice'))lines.push(copyText('supper.clearSteamer'));
+    lines.push(copyText(s.stoveLit?'main.ending.3':'main.ending.4'),copyText(meal),
+        copyText(s.leakMuffled?'main.ending.5':'main.ending.6'));
+    return lines.join('\n\n');
+}
+function ending(choice, memoryPlace, heat) {
+    if (!story.depart(choice,memoryPlace,heat)) return;
     audio.chime();
     const text = choice === 'wake'
         ? copyText('main.ending')
         : choice === 'remember'
         ? copyText('main.ending.2')
         : choice === 'stay'
-        ? (story.state.stoveLit ? copyText('main.ending.3') : copyText('main.ending.4'))+'\n\n'+(story.state.leakMuffled?copyText('main.ending.5'):copyText('main.ending.6'))+copyText('main.ending.7')
+        ? supperText()
         : busEnding();
     let endingText=text;
-    if(choice==='stay' && story.state.records.includes('clerk_holdall') && story.state.records.includes('clerk_cuff')) {
-        const supper = story.state.stoveLit
-            ? copyText('main.ending.8')
-            : copyText('main.ending.9');
-        const lastButton = story.state.stoveLit
-            ? copyText('main.ending.10')
-            : copyText('main.ending.11');
-        endingText=supper+copyText('main.ending.12')+lastButton+copyText('main.ending.7');
-    }
     if(choice==='remember' && story.state.rememberPlace==='bridge') {
         endingText=copyText('main.ending.13');
     }
     const actions=[[copyText('main.ending.14'),close],[copyText('main.titlesettings.3'),title]];
+    if(choice==='stay' && story.state.uniformTaken && story.state.records.includes('clerk_cuff')){
+        const finish=[...actions];
+        actions.unshift([copyText('supper.wash'),()=>{
+            audio.water('fill');
+            open(copyText('main.ending.stay'),copyText('supper.sleeve'),finish,copyText('main.ending.15'));
+        }]);
+    }
     if(choice==='leave')actions.unshift([copyText('morning.return'),morningPickup]);
     open({ stay: copyText('main.ending.stay'), leave: copyText('courtyardmap.bus_notice.location'), wake: copyText('main.ending.wake'), remember: copyText('main.ending.remember') }[choice], endingText, actions, copyText('main.ending.15'));
 }
@@ -938,7 +954,7 @@ function inspect(item) {
     item = presentRecord(item);
     ['lock', 'water_station'].includes(item.id) ? audio.knock() : audio.paper();
     if (['car_envelope','clerk','duty_book','key_board','front_gate'].includes(item.id) && inspectVillage(item)) return;
-    if (household({story,scene,open,close,audio,inspectUniform,readRecord,startListening},item)) return;
+    if (household({story,scene,open,close,audio,inspectUniform,readRecord,startListening,supperChoices},item)) return;
     if(item.id==='well_grip' || item.id==='yard_well' || item.id==='well_seat'){
         if(scene.watch?.phase==='chase'){
             open(item.title,copyText('main.inspect'),[[copyText('main.inspect.2'),close]]);return;

@@ -122,7 +122,7 @@
                 const bean=h.cylinder('cooked-bean',.004,.005,.054,[.038+(i%3)*.023,.022+(i%2)*.006,(Math.floor(i/3)-1)*.038],beans,item,this.lunchbox);
                 bean.rotation.set(1.5,i*.18,i*.62);
             }
-            porkPiece(h,this.lunchbox,item,[.067,.042,.012]);
+            this.boxPork=porkPiece(h,this.lunchbox,item,[.067,.042,.012]);
             const lid=rounded(new THREE.Shape(),-.13,-.083,.26,.166,.025);
             const plate=new THREE.ExtrudeGeometry(lid,{depth:.006,bevelEnabled:true,bevelSize:.003,bevelThickness:.002,bevelSegments:2});
             plate.rotateX(-Math.PI/2);h.mesh('lunchbox-lid',plate,steel,[0,0,.19],item,this.lunchbox);
@@ -169,6 +169,7 @@
             this.bowl.visible=!s.gear.includes('rice') && !s.offerings.includes('rice');
             this.rice.visible=s.riceStage==='served';
             this.pork.visible=s.porkOnRice;
+            this.boxPork.visible=!s.porkOnRice;
             this.lunchbox.visible=this.bowl.visible && s.riceStage==='served';
             if (this.lastStage==='empty' && s.riceStage==='served') this.servingTime=0;
             this.lastStage=s.riceStage;

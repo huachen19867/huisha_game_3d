@@ -119,10 +119,11 @@ export function household(context,item) {
         }]);
         open(item.title,description,[...actions,back]);
     } else if(item.id==='rice_bowl') {
+        const supper=context.supperChoices();
         if (s.riceStage==='covered') {
             s.riceStage='empty'; story.save(); scene.syncState(); audio.latch();
         } else if (s.gear.includes('rice') || s.offerings.includes('rice')) {
-            open(copyText('interaction.showprompt.4'),s.offerings.includes('rice')?copyText('chapter-ui.household.38'):copyText('chapter-ui.household.39'),[back]);
+            open(copyText('interaction.showprompt.4'),s.offerings.includes('rice')?copyText('chapter-ui.household.38'):copyText('chapter-ui.household.39'),[...supper,back]);
         } else if (s.riceStage==='empty') {
             story.record(item.id);
             const serve = withPork => {
@@ -130,10 +131,10 @@ export function household(context,item) {
                 story.save();scene.syncState();audio.knock();close();
             };
             open(copyText('chapter-ui.household.40'),item.text+copyText('chapter-ui.household.41'),
-                [[copyText('chapter-ui.household.42'),()=>serve(false)],[copyText('chapter-ui.household.43'),()=>serve(true)],[copyText('chapter-ui.household.44'),close]]);
+                [[copyText('chapter-ui.household.42'),()=>serve(false)],[copyText('chapter-ui.household.43'),()=>serve(true)],...supper,[copyText('chapter-ui.household.44'),close]]);
         } else {
             story.record(item.id);
-            open(copyText('chapter-ui.household.45'),(s.porkOnRice?copyText('chapter-ui.household.46'):copyText('chapter-ui.household.47'))+copyText('chapter-ui.household.48'),[[copyText('chapter-ui.household.49'),()=>obtain('rice')],[copyText('chapter-ui.household.50'),close]]);
+            open(copyText('chapter-ui.household.45'),(s.porkOnRice?copyText('chapter-ui.household.46'):copyText('chapter-ui.household.47'))+copyText('chapter-ui.household.48'),[[copyText('chapter-ui.household.49'),()=>obtain('rice')],...supper,[copyText('chapter-ui.household.50'),close]]);
         }
     } else if(['brass_weight','matchbox'].includes(item.id)) {
         const id={brass_weight:'weight',matchbox:'matches'}[item.id];

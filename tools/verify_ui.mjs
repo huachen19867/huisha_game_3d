@@ -762,8 +762,13 @@ try {
     ui.inspect('memory_album');ui.click('翻入记忆 · '+ui.window.Huisha3D.MEMORIES.hospital.title);
     ui.inspect('hospital_fare');ui.click('想想厨房那张预约条');assert.match(ui.$('reader-body').textContent,/上午九点/);
     ui.click('再看看糖盒');ui.click('回到厨房');
-    ui.inspect('medicine_letter'); ui.click('今晚留下，把晚饭热一热'); assert.equal(ui.scene.story.state.departure, 'stay');
-    assert.match(ui.$('reader-body').textContent,/最后一颗扣子/);
+    ui.inspect('rice_bowl');ui.click('今晚留下，在灶间吃晚饭');
+    assert.equal(ui.scene.story.state.stoveLit,false);assert.match(ui.$('reader-body').textContent,/烧肉还在菜格里/);
+    assert.match(ui.$('reader-body').textContent,/抹布垫在盆底/);
+    assert.doesNotMatch(ui.$('reader-body').textContent,/手里的蓝边碗/);
+    ui.click('留在现场回看');ui.inspect('medicine_letter');ui.click('今晚留下，把晚饭热一热');
+    assert.equal(ui.scene.story.state.departure,'stay');assert.match(ui.$('reader-body').textContent,/豆角冒了热气/);
+    ui.click('吃完把校服袖口洗了');assert.match(ui.$('reader-body').textContent,/三颗扣子都敞着/);
     assert.equal(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).state.stoveLit,true);
     ui.click('返回标题'); ui.$('restart').click(); ui.click('保留进度'); assert.equal(ui.scene.story.state.waterSolved, true);
     ui.$('restart').click(); ui.click('确认重新开始');
