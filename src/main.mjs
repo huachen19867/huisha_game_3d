@@ -811,8 +811,7 @@ function inspectVillage(item) {
             }]);
         }
         if(story.state.wellEscaped){
-            const topic=story.state.wellScrapPlace==='booth'?'well.booth.title':'well.booth.ask';
-            questions.push([copyText(topic),()=>talkAboutWell(item,returnToClerk,leave)]);
+            questions.push([copyText('well.booth.ask'),()=>talkAboutWell(item,returnToClerk,leave)]);
         }
         if(phase==='letter' || (phase==='ledger' && !story.state.clerkKnowsAddress)){
             questions.push(showLetter,[copyText('clerk.sayAddress'),()=>{
@@ -986,6 +985,12 @@ function moveSkirtPaper(place) {
     story.state.wellScrapPlace=place;
     story.save();scene.syncState();audio.paper();
 }
+const wellExitCopy = {
+    road: {safe:'well.exit.safe.road', account:'well.exit.account.road'},
+    kitchen: {safe:'well.exit.safe.kitchen', account:'well.exit.account.kitchen'},
+    hall: {safe:'well.exit.safe.hall', account:'well.exit.account.hall'},
+    west: {safe:'well.exit.safe.west', account:'well.exit.account.west'}
+};
 function inspectCounterPaper() {
     if(story.state.wellScrapPlace!=='booth')return;
     open(copyText('well.booth.title'),copyText('well.booth.onCounter'),[
@@ -994,8 +999,9 @@ function inspectCounterPaper() {
     ]);
 }
 function talkAboutWell(item,back,leave) {
-    if(story.state.wellScrapPlace==='booth'){inspectCounterPaper();return;}
     const choices=[];
+    if(story.state.wellScrapPlace==='booth')
+        choices.push([copyText('well.booth.title'),inspectCounterPaper]);
     if(story.state.wellScrapPlace==='carried'){
         choices.push([copyText('well.booth.show'),()=>{
             story.record('scrap_binding');audio.paper();
@@ -1007,6 +1013,10 @@ function talkAboutWell(item,back,leave) {
         }]);
     }
     choices.push([copyText('main.inspectvillage.13'),back],leave);
+    const exit=story.state.firstWellExit;
+    if(exit)choices.unshift([copyText('well.exit.ask'),()=>open(item.title,copyText(wellExitCopy[exit].account),[
+        [copyText('main.inspectvillage.13'),back],leave
+    ])]);
     const witnessed=story.state.records.includes('well_doorway_call');
     open(item.title,copyText(witnessed?'well.booth.glance':'well.booth.escaped'),choices);
 }
@@ -1499,7 +1509,7 @@ try {
             if(!story.state.records.includes(id))story.record(id);
             showToast(copyText(atBasin?'hall.basin':'hall.heard'));updateStatus();
         },
-        onWatchEvent: (kind, pan) => {
+        onWatchEvent: (kind, pan, volume) => {
             const panel = $('yard-watch');
             if(kind==='glance'){
                 if(scene.inspectionKind==='wellSeat' && !reader.open && $('well-seat-remember').getAttribute('aria-expanded')!=='true'){
@@ -1524,7 +1534,11 @@ try {
                 if(!audio.sample('impactWood_light_001',.27))audio.noiseBurst(.07,.18,380);
                 return;
             }
-            if(kind==='step'){if(!audio.sample('impactWood_light_000',.58,pan))audio.watchStep(pan,true);return;}
+            if(kind==='step' || kind==='returnStep'){
+                if(!audio.sample('impactWood_light_000',volume,pan))
+                    audio.watchStep(pan,kind==='step',volume);
+                return;
+            }
             if(kind==='run'){
                 $('well-film').hidden=true;restoreMouse=!!window.matchMedia?.('(pointer:fine)').matches;resumeWorld();
             }
@@ -1539,8 +1553,9 @@ try {
                 ]);
                 return;
             }
-            const words={run:copyText('main.words.run'),safe:copyText(story.state.bucketParked?'well.seat.safeQuiet':'main.words.safe')};
-            panel.hidden=false;panel.textContent=words[kind];panel.dataset.cue=kind;
+            panel.hidden=false;
+            panel.textContent=copyText(kind==='safe'?wellExitCopy[scene.watch.escapeArea].safe:'main.words.run');
+            panel.dataset.cue=kind;
             if(kind==='safe')audio.resetPosition();
             clearTimeout(yardMessageTimer);
             yardMessageTimer=setTimeout(()=>{panel.hidden=true;},4200);

@@ -181,6 +181,7 @@
             if(this.phase==='film' || this.phase==='chase' || this.phase==='fall' || this.house.story.state.memory)return;
             const h=this.house;this.returnPose=h.controls.snapshot();this.time=0;this.phase='film';
             this.doorwayCall=null;
+            this.escapeArea=null;
             this.escapePose=this.firstRunningPose(this.returnPose);
             this.showingExit=false;
             this.setHemTorn(h.story.state.wellEscaped);
@@ -227,7 +228,7 @@
             const h=this.house;
             this.root.visible=true;
             this.pose(8.2,true);
-            this.phase='chase';this.time=0;this.step=0;this.plan=0;this.route=[];
+            this.phase='chase';this.time=0;this.footTravel=.35;this.plan=0;this.route=[];
             this.trail=[this.root.position.clone()];
             h.controls.teleport(this.escapePose);
             this.returnPose=null;h.onWatchEvent?.('run',0);
@@ -277,6 +278,18 @@
             const index=this.trail.findIndex(q=>Math.hypot(p.x-q.x,p.z-q.z)<.015);
             if(index<0)this.trail.push(p.clone());
             else this.trail.length=index+1;
+        }
+        soundFootfall(distance,retreating){
+            this.footTravel+=distance;
+            const stride=retreating?.72:.86;
+            if(this.footTravel<stride)return;
+            this.footTravel%=stride;
+            const camera=this.house.camera,p=this.root.position;
+            const dx=p.x-camera.position.x,dz=p.z-camera.position.z;
+            const range=Math.hypot(dx,dz),right=camera.matrixWorld.elements;
+            const pan=(dx*right[0]+dz*right[2])/Math.max(1,range);
+            const volume=(retreating?.38:.68)/(1+.10*range);
+            this.house.onWatchEvent?.(retreating?'returnStep':'step',pan,volume);
         }
         canCallFromDoorway(){
             if(this.house.inspectionKind!=='wellSeat' || this.doorwayCall)return false;
@@ -328,6 +341,7 @@
             if(d>.001){
                 const fraction=Math.min(1,1.75*dt/d);
                 p.x+=dx*fraction;p.z+=dz*fraction;
+                this.soundFootfall(d*fraction,true);
                 const yaw=Math.atan2(-dx,-dz);
                 const turn=T.MathUtils.euclideanModulo(yaw-root.rotation.y+Math.PI,2*Math.PI)-Math.PI;
                 root.rotation.y+=turn*Math.min(1,dt*5);
@@ -371,8 +385,11 @@
                 s.crossedYard=true;h.story.save(h.controls.snapshot());h.courtyard.syncMask();
             }
             if(this.phase!=='chase')return;
-            if(inKitchen(p)||p.z> -14.25||p.x< -6.12){
-                this.phase='retreat';this.time=0;s.wellEscaped=true;h.story.save(h.controls.snapshot());
+            const exit=inKitchen(p)?'kitchen':p.x< -6.12?'west':p.z> -14.25?'hall':s.waterSolved && p.z< -27.65?'road':null;
+            if(exit){
+                this.phase='retreat';this.time=0;this.footTravel=0;
+                this.escapeArea=exit;s.firstWellExit??=exit;s.wellEscaped=true;
+                h.story.save(h.controls.snapshot());
                 h.onWatchEvent?.('safe',0);return;
             }
             this.time+=dt;this.pose(this.time,false);
@@ -387,7 +404,7 @@
             const dx=target.x-pos.x,dz=target.z-pos.z,d=Math.hypot(dx,dz),stride=Math.min(d,dt*speed);
             if(d>.001){
                 const x=pos.x+dx/d*stride,z=pos.z+dz/d*stride;
-                if(h.controls.canOccupy(x,z)){pos.x=x;pos.z=z;}
+                if(h.controls.canOccupy(x,z)){pos.x=x;pos.z=z;this.soundFootfall(stride,false);}
                 const turn=T.MathUtils.euclideanModulo(Math.atan2(dx,dz)-this.root.rotation.y+Math.PI,2*Math.PI)-Math.PI;
                 this.root.rotation.y+=turn*(1-Math.exp(-dt*8));
             }
@@ -396,10 +413,6 @@
             this.head.rotation.y=T.MathUtils.clamp(glance,-.50,.50)*smooth(this.time,.60,1.05);
             if(d<=stride+.012){this.markCorner();this.route.shift();}
             pos.y=.009*Math.sin(this.time*6)**2;
-            if((this.step-=dt)<=0){
-                this.step=.44;const right=h.camera.matrixWorld.elements,dx=pos.x-p.x,dz=pos.z-p.z;
-                h.onWatchEvent?.('step',(dx*right[0]+dz*right[2])/Math.max(1,Math.hypot(dx,dz)));
-            }
             if(this.time>=1.9 && Math.hypot(pos.x-p.x,pos.z-p.z)<.56){
                 this.stumble();
             }

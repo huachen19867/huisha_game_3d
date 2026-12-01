@@ -604,6 +604,8 @@ try {
     ui.inspect('paper_mask');ui.click('翻看背面');ui.click('把裙纸放到纸脸旁边');
     assert.equal(ui.document.querySelectorAll('.scrap-comparison img').length,2);
     assert.ok(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).carried().includes('wellScrap'));ui.key('KeyE');
+    ui.scene.story.state.firstWellExit='road';
+    ui.inspect('clerk');ui.click('跟周叔说说井边的事');ui.click('告诉周叔我是从哪儿跑出来的');assert.match(ui.$('reader-body').textContent,/朝山路开的那扇门/);ui.key('KeyE');
     ui.inspect('clerk');ui.click('跟周叔说说井边的事');assert.doesNotMatch(ui.$('reader-body').textContent,/回头/);
     ui.click('把井沿那片红纸递给他');ui.click('夹进手记');assert.ok(ui.scene.story.carried().includes('wellScrap'));ui.key('KeyE');
     ui.scene.story.record('well_doorway_call');

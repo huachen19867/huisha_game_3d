@@ -281,12 +281,13 @@ house.createArchitecture(); house.createProps(); await house.loadModels();
     assert.ok(cues.includes('safe') && new game.ThreeStory(storage).state.wellEscaped);
     assert.ok(new game.ThreeStory(storage).state.wellRopeFreed);
     assert.equal(well.phase,'retreat');assert.ok(well.root.visible);
+    assert.equal(new game.ThreeStory(storage).state.firstWellExit,'kitchen');
     const returnStart=well.root.position.clone();
     rig.isPaused=()=>true;well.update(1.4);assert.deepEqual(well.root.position,returnStart);
     rig.inspectionKind='wellSeat';
     assert.ok(well.callFromDoorway());assert.equal(well.callFromDoorway(),false);
     for(let i=0;i<220 && well.phase==='retreat';i++)well.update(.05);
-    assert.equal(well.phase,'lowering');assert.ok(Math.abs(well.root.position.x+3)<.02);
+    assert.equal(well.phase,'lowering');assert.ok(cues.includes('returnStep'));assert.ok(Math.abs(well.root.position.x+3)<.02);
     assert.deepEqual(camera.position.toArray(),[6.4,1.6,-21.3]);
     while(well.time>6.50)well.update(.05);
     const feetAtWell=well.root.position.clone(),lookStart=well.head.rotation.y;
@@ -301,6 +302,13 @@ house.createArchitecture(); house.createProps(); await house.loadModels();
     well.begin();well.release();well.update(.05);
     assert.ok(new game.ThreeStory(storage).state.bucketParked,'replaying the chase preserves the settled bucket');
     assert.ok(well.hemTorn && new game.ThreeStory(storage).carried().includes('wellScrap'));
+    rig.story.state.waterSolved=true;
+    for(const [exit,x,z] of [['west',-6.3,-18],['hall',0,-14.1],['road',0,-28]]){
+        camera.position.set(-3,1.6,-20.6);well.begin();well.release();
+        camera.position.set(x,1.6,z);well.update(.05);
+        assert.equal(well.phase,'retreat');assert.equal(well.escapeArea,exit);
+        assert.equal(rig.story.state.firstWellExit,'kitchen');
+    }
     const legacySave=JSON.parse(storage.getItem('huisha.3d.homecoming.v1'));
     delete legacySave.wellScrapPlace;legacySave.wellScrapTaken=true;
     assert.ok(new game.ThreeStory({getItem:()=>JSON.stringify(legacySave)}).carried().includes('wellScrap'));

@@ -730,7 +730,7 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 `well.booth.glance`
 
-「叔，我家井里爬出来一个人。我躲进灶间，冲她喊了一声。」
+「叔，我家井里爬出来一个人。后来我在灶门口冲她喊了一声。」
 
 「她应你了？」
 
@@ -3957,13 +3957,43 @@ E / 点击　〔1〕
 
 从井边重新跑
 
-`main.words.safe`
+`well.exit.safe.kitchen`
 
-我站住喘了口气。身后那阵急脚步也停了。
+我扶着灶门喘了口气。她没进来。
 
-`well.seat.safeQuiet`
+`well.exit.safe.west`
 
-我贴着门边听了听。脚步声停在外头。
+我跨进西厢，贴着门框站住。外头的脚步也停了。
+
+`well.exit.safe.hall`
+
+我踩上石坪，脚底一滑，站住了。她没跟出来。
+
+`well.exit.safe.road`
+
+我一口气跑出了院门。到了山路上，才敢停下来喘气。
+
+`well.exit.ask`
+
+告诉周叔我是从哪儿跑出来的
+
+`well.exit.account.kitchen`
+
+「我就往亮灯的地方跑。进了灶间，等了半天，也没见她跨门槛。」
+
+老周问：「你说东边那个灶间？」我点点头。
+
+`well.exit.account.west`
+
+「我往西厢跑。都进屋了，我还贴着门框听，怕她也进来。听了一会儿，没人。」
+
+`well.exit.account.hall`
+
+「我往正厅那边跑。到了石坪才敢回头，她没跟出来。」
+
+`well.exit.account.road`
+
+「朝山路开的那扇门当时开着，我就从那儿跑了。出了院子，路上一个人都没有。」
 
 `main.onscaleevent`
 
