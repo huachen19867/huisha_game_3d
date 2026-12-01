@@ -732,10 +732,10 @@
             this.inspectionKind = 'document'; this.controls.clear();
             if (entering) this.documents.begin(id); else this.documents.frame();
         }
-        beginRescueView() {
+        beginSceneView(kind) {
             this.inspectionReturn=this.controls.snapshot();
             this.inspectionFov=this.camera.fov;
-            this.inspectionKind='rescue';
+            this.inspectionKind=kind;
             this.controls.clear();
             this.frameInspection();
         }
@@ -752,6 +752,14 @@
             this.frameInspection();
         }
         frameInspection() {
+            if (this.inspectionKind === 'gateChalk') {
+                const mark = this.gateChalk.getWorldPosition(new THREE.Vector3());
+                this.camera.position.copy(mark).add(new THREE.Vector3(.14, .17, .52));
+                this.camera.lookAt(mark.x, mark.y - .075, mark.z);
+                this.camera.fov = 47;
+                this.camera.updateProjectionMatrix();
+                return;
+            }
             if(this.inspectionKind==='rescue'){
                 const wagon=this.crashWagon;
                 this.camera.position.copy(wagon.localToWorld(new THREE.Vector3(-.45,1.33,-.04)));

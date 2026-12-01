@@ -3,7 +3,7 @@
     const game = global.Huisha3D || (global.Huisha3D = {});
     const SAVE_KEY = 'huisha.3d.homecoming.v1';
     const symbols = [copyText('story.symbols'), copyText('story.symbols.2'), copyText('story.symbols.3'), copyText('story.symbols.4')];
-    const freshState = () => ({ clerkKnowsAddress:false, clerkExplainedPost:false, askedAboutRoad:false, stripNoteLeft:false, keyAtBooth:false, closedDoors: [], arrival: 'intro', chapterEdition: 2, basketDown:false, cellarOpen:false, filterClear:false, sumpDrained:false, oldCoffinLatch:false, gear: [], wardrobeOpen: false, chestOpen: false, cardiganPlace: 'chest', calibrated: false, offerings: [], coffinCordsAside: false, coffinOpen: false, photoFiled:false, busCalled: false, records: [], pinnedRecords: [], visitedAreas: [], wheels: [0, 0, 0], opened: false, portrait: false, portraitBackRead: false, ending: false,
+    const freshState = () => ({ clerkKnowsAddress:false, clerkExplainedPost:false, askedAboutRoad:false, lookingForStrip:false, stripNoteLeft:false, keyAtBooth:false, closedDoors: [], arrival: 'intro', chapterEdition: 2, basketDown:false, cellarOpen:false, filterClear:false, sumpDrained:false, oldCoffinLatch:false, gear: [], wardrobeOpen: false, chestOpen: false, cardiganPlace: 'chest', calibrated: false, offerings: [], coffinCordsAside: false, coffinOpen: false, photoFiled:false, busCalled: false, records: [], pinnedRecords: [], visitedAreas: [], wheels: [0, 0, 0], opened: false, portrait: false, portraitBackRead: false, ending: false,
         uniformTaken:false, courtyard: false, crossedYard: false, wellEscaped:false, wellScrapPlace:'rim', wellRopeFreed:false, bucketParked:false, wellGripOpen:false, maskHung:false, formJoined:false, buckets: [0, 0], waterSolved: false, departure: null, rememberPlace:null, position: null, lamp: 'altar', shielded: false,
         memory: null, memoryReturn: null, phoneViews: [], documentViews: {}, fareTinOpen: false, familyLetterTaken:false, heightStripTaken: false, riceStage:'covered', porkOnRice:false, leakMuffled:false, stoveLit:false, schoolFormsCompared: false, legacySchoolSolved: false, reasoningRevision: 3, deductions: { school: false, hospital: false, crash: false }, drafts: {} });
     const validPose = pose => pose && [pose.x, pose.z, pose.yaw, pose.pitch].every(Number.isFinite);
@@ -23,6 +23,8 @@
                     this.state.clerkExplainedPost=saved.clerkExplainedPost===true || this.state.records.includes('forwarding_slip');
                     this.state.askedAboutRoad=saved.askedAboutRoad===true;
                     this.state.keyAtBooth=saved.keyAtBooth===true && this.state.arrival==='home' && this.state.records.includes('key_board');
+                    this.state.lookingForStrip = this.state.arrival === 'home' && this.state.records.includes('key_board')
+                        && saved.lookingForStrip !== false;
                     this.state.stripNoteLeft=saved.stripNoteLeft===true && ['wall_marks','repair_order'].every(id=>this.state.records.includes(id));
                     if (Array.isArray(saved.wheels) && saved.wheels.length === 3) {
                         this.state.wheels = saved.wheels.map(value => Number.isInteger(value) && value >= 0 && value < 4 ? value : 0);
@@ -400,6 +402,13 @@
             this.save();
             return true;
         }
+        firstHallObjective() {
+            const s = this.state;
+            if (s.opened || s.lamp !== 'altar' || !s.records.includes('key_board') || s.records.includes('wall_marks')) return null;
+            if (s.lookingForStrip) return copyText('story.headline.17');
+            if (!['letter', 'coffin', 'lock', 'corridor_drip'].some(id => s.records.includes(id))) return copyText('gate.hallObjective');
+            return null;
+        }
         headline(pose) {
             const s=this.state;
             if(this.arrivalTask()) return {intro:copyText('story.headline.intro'),letter:copyText('story.headline.letter'),ledger:copyText('story.headline.ledger'),keys:copyText('story.headline.keys'),gate:copyText('story.headline.gate')}[s.arrival];
@@ -418,7 +427,8 @@
             if(s.waterSolved) return s.coffinOpen ? copyText('story.headline.12') : copyText('story.headline.13');
             if(area==='yard' && !s.records.includes('yard_well')) return copyText('story.headline.14');
             if(s.courtyard) return !s.calibrated ? copyText('story.headline.15') : copyText('story.headline.16');
-            if (!s.opened && s.lamp === 'altar' && s.records.includes('key_board') && !s.records.includes('wall_marks')) return copyText('story.headline.17');
+            const hall = this.firstHallObjective();
+            if (hall) return hall;
             if (!s.opened && s.lamp === 'altar' && s.records.includes('corridor_drip')) return copyText('story.headline.18');
             return s.opened ? copyText('story.headline.19') : copyText('story.headline.20');
         }
@@ -449,7 +459,8 @@
             if (this.state.ending || this.state.opened) return copyText('story.objective.20');
             if (this.state.lamp === 'out') return copyText('story.objective.21');
             if (this.state.lamp === 'lit') return copyText('story.objective.22');
-            if (this.state.records.includes('key_board') && !this.state.records.includes('wall_marks')) return copyText('story.headline.17');
+            const hall = this.firstHallObjective();
+            if (hall) return hall;
             if (this.state.records.includes('lock')) return copyText('story.objective.23');
             return copyText('story.objective.24');
         }
@@ -499,7 +510,7 @@
             const read = id => this.state.records.includes(id);
             if (stage <= 0) {
                 let text;
-                if (read('key_board') && !read('wall_marks')) text = copyText('story.guidance');
+                if (this.state.lookingForStrip && !read('wall_marks')) text = copyText('story.guidance');
                 else if (!read('letter')) text = copyText('story.guidance.2');
                 else if (!read('lock')) text = copyText('story.guidance.3');
                 else text = copyText('story.guidance.4');

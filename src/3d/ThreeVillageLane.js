@@ -298,7 +298,8 @@
         h.box('front-handle',[.08,.23,.06],[.45,-.15,.12],m.brass,'front_gate',h.frontDoor);
         h.cylinder('front-key-escutcheon',.04,.04,.012,[.45,-.33,.108],m.brass,'front_gate',h.frontDoor).rotation.x=Math.PI/2;
         h.box('front-keyway',[.009,.027,.004],[.45,-.335,.117],m.cloth,'front_gate',h.frontDoor);
-        h.box('carpenter-chalk',[.16,.007,.003],[-.63,-.93,.103],m.paper,'front_gate',h.frontDoor).rotation.z=.07;
+        h.gateChalk=h.box('carpenter-chalk',[.16,.007,.003],[-.63,-.93,.103],m.paper,'front_gate',h.frontDoor);
+        h.gateChalk.rotation.z=.07;
         h.box('landslide-barrier',[7.3,.82,.24],[0,.4,34.14],m.stone);
         h.label('landslide-sign',copyText('villagelane.landslide-sign'),[2,.4],[0,.58,34],[0,Math.PI,0],undefined,undefined,'#593c31','#ffdfa5');
         for (const slope of [-1,1]) {

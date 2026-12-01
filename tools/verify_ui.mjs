@@ -69,6 +69,7 @@ async function boot(saved, preferences) {
                         this.outsideLight = { intensity: 4 }; this.doorMechanism = new game.ThreeDoorMechanism(this); this.doorMechanism.build();
                         this.courtyard = new game.ThreeCourtyard(this); this.courtyard.build(); this.wheels = [];
                         const crash = new THREE.Group(); crash.position.set(...[game.MEMORIES.crash.center[0], 0, game.MEMORIES.crash.center[1]]);
+                        this.gateChalk=new THREE.Object3D();this.scene.add(this.gateChalk);
                         this.crashWagon=new THREE.Group();crash.add(this.crashWagon);
                         crash.userData.memorySpace = 'crash'; this.scene.add(crash); this.phone = new game.ThreePhone(this); this.phone.build(crash);
                         const school = new THREE.Group(); school.position.x = game.MEMORIES.school.center[0]; school.userData.memorySpace = 'school'; this.scene.add(school);
@@ -215,7 +216,10 @@ try {
     ui.click('再问一句');ui.click('翻看登记簿'); ui.click('向周师傅领钥匙'); ui.click('东街 9 号');
     assert.equal(ui.scene.story.state.arrival,'keys'); ui.click('重看登记簿'); ui.click('向周师傅领钥匙'); ui.click('东街 6 号'); ui.click('收好钥匙');
     ui.inspect('key_board'); assert.match(ui.$('reader-body').textContent,/中间的挂钩空了/); ui.click('返回');
-    ui.inspect('front_gate'); ui.click('用六号钥匙开门'); assert.equal(ui.scene.story.state.arrival,'home');
+    ui.inspect('front_gate');ui.click('蹲下看看那道白印');assert.match(ui.$('reader-body').textContent,/周二要拆/);
+    assert.equal(ui.scene.inspectionKind,'gateChalk');ui.click('返回路上');assert.equal(ui.scene.inspectionReturn,null);assert.equal(ui.scene.story.state.arrival,'gate');
+    ui.inspect('front_gate');ui.click('蹲下看看那道白印');ui.click('开门，去走廊看看布带');
+    assert.equal(ui.scene.story.state.arrival,'home');assert.match(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).objective(),/布带/);
     ui.inspect('front_gate'); assert.ok(ui.scene.story.state.closedDoors.includes('front_gate'));
     assert.equal(ui.scene.story.state.arrival,'home');
     ui.inspect('front_gate'); assert.ok(!ui.scene.story.state.closedDoors.includes('front_gate'));
@@ -224,7 +228,8 @@ try {
     assert.equal(ui.scene.story.state.arrival,'keys');
     assert.ok(!ui.scene.story.state.records.includes('car_envelope'),'giving the address does not inspect the pocket letter');
     ui.click('向周师傅领钥匙');ui.click('东街 6 号');ui.click('收好钥匙');
-    ui.inspect('front_gate');ui.click('用六号钥匙开门');ui.inspect('clerk');ui.click('把六号钥匙还给周叔');
+    ui.inspect('front_gate');ui.click('蹲下看看那道白印');assert.doesNotMatch(ui.$('reader-body').textContent,/周二|回执/);
+    ui.click('用六号钥匙开门');assert.match(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).objective(),/全家福/);ui.inspect('clerk');ui.click('把六号钥匙还给周叔');
     assert.ok(!ui.scene.story.carried().includes('key'));
     assert.ok(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).state.keyAtBooth);
     ui.click('告辞');ui.inspect('duty_book');assert.match(ui.$('reader-body').textContent,/李明　已还/);

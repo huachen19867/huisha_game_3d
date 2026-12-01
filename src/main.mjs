@@ -139,7 +139,7 @@ function open(title, text, actions = [], eyebrow = copyText('main.open')) {
     updateStatus();
 }
 function close() {
-    if(scene?.morning || scene?.inspectionKind==='rescue')leaveInspection(false);
+    if(reader.classList.contains('scene-caption') || scene?.morning)leaveInspection(false);
     reader.close(); document.body.append(noticeHost); scene?.controls?.clear();
     if (mode === 'game' && !scene.inspectionReturn) resumeWorld();
     else if (lastFocus?.isConnected) lastFocus.focus?.({ preventScroll: true });
@@ -681,7 +681,7 @@ function ending(choice, memoryPlace, heat) {
         }]);
     }
     if(choice==='wake'){
-        scene.beginRescueView();reader.classList.add('scene-caption');
+        scene.beginSceneView('rescue');reader.classList.add('scene-caption');
         const finish=[...actions];
         actions.unshift([copyText('rescue.askBridge'),()=>{
             scene.lookingAtBridge=true;scene.frameInspection();
@@ -873,9 +873,23 @@ function inspectVillage(item) {
         open(item.title, item.text + copyText('main.inspectvillage.27'), [9,6,16].map(n => [copyText('main.inspectvillage.28', n), () => choose(n)]));
         return true;
     } else if (item.id === 'front_gate' && phase === 'gate') {
-        open(item.title, item.text + copyText('main.inspectvillage.29'), [[copyText('main.inspectvillage.30'), () => {
-            story.advanceArrival('gate','home'); audio.latch(); close();
-        }], [copyText('main.inspectvillage.31'), close]]);
+        const enter = lookingForStrip => {
+            story.state.lookingForStrip = lookingForStrip;
+            story.advanceArrival('gate', 'home');
+            audio.latch();
+            close();
+        };
+        const unlock = [copyText('main.inspectvillage.30'), () => enter(false)];
+        const leave = [copyText('main.inspectvillage.31'), close];
+        const chalk = () => {
+            scene.beginSceneView('gateChalk');
+            reader.classList.add('scene-caption');
+            const readOrder = story.state.records.includes('repair_order');
+            open(copyText('gate.chalkTitle'), copyText(readOrder ? 'gate.chalkOrder' : 'gate.chalkMemory'), [
+                [copyText('gate.findStrip'), () => enter(true)], unlock, leave
+            ]);
+        };
+        open(item.title, item.text + copyText('main.inspectvillage.29'), [unlock, [copyText('gate.chalkTitle'), chalk], leave]);
         return true;
     } else if (!['key_board','front_gate'].includes(item.id)) return false;
     const note = item.id==='front_gate' ? (phase==='home'?copyText('main.inspectvillage.32'):copyText('main.inspectvillage.33')) : '';
@@ -1379,7 +1393,7 @@ window.addEventListener('keydown', event => {
     }
     if ((event.code==='KeyB' || event.code==='KeyH') && !/INPUT|SELECT|TEXTAREA/.test(event.target?.tagName)) {
         event.preventDefault();
-        if(scene.morning || scene.inspectionKind==='rescue')leaveInspection(false);
+        if(reader.classList.contains('scene-caption') || scene.morning)leaveInspection(false);
         if(event.code==='KeyB') reader.open && $('reader-title').textContent===copyText('main.backpack.5') ? close() : backpack();
         else guidance(); return;
     }
