@@ -203,6 +203,17 @@
                     this.draftPaper = new THREE.Group(); this.draftPaper.position.set(-1.32,2.4,-5.30); this.scene.add(this.draftPaper);
                     const paper = this.box('torn-window-paper', [.012,.48,.16], [0,-.24,0], m.paper, undefined, this.draftPaper, false);
                     paper.rotation.x = .17;
+                    this.windowShutter = new THREE.Group();
+                    this.windowShutter.position.set(-1.26, 1.76, this.story.state.draftWindowClosed ? -5.1 : -6.91);
+                    this.scene.add(this.windowShutter);
+                    for (let plank = 0; plank < 6; plank++)
+                        this.box('shutter-plank', [.045,1.31,.304], [0,0,(plank-2.5)*.306], m.wood, 'draft_window', this.windowShutter);
+                    for (const y of [-.43,.43])
+                        this.box('shutter-batten', [.022,.065,1.81], [.033,y,0], m.darkWood, 'draft_window', this.windowShutter);
+                    this.shutterPull = this.box('shutter-pull', [.045,.12,.045], [.046,-.14,.8], m.brass, 'draft_window', this.windowShutter);
+                    this.shutterSite = this.map.interactables.find(item => item.id === 'draft_window');
+                    for (const y of [1.09,2.43])
+                        this.box('shutter-track', [.09,.064,3.68], [-1.26,y,-6.01], m.darkWood, 'draft_window');
                 }
                 this.box(`door-jamb-${side}`, [0.16, 2.9, 0.3], [side * 1.25, 1.45, -11.5], m.wood);
                 this.box(`pillar-${side}`, [0.5, 3.3, 0.5], [side * 4.1, 1.6, -1.5], m.wood);
@@ -478,7 +489,12 @@
             const inspectingLock=this.inspectionKind==='lock';
             if (!this.isPaused()) this.lampTime+=delta;
             const sway=this.reducedMotion?.matches ? 0 : Math.sin(this.lampTime*4.3);
-            this.draftPaper.rotation.z=.43+sway*.18;
+            const closed = s.draftWindowClosed;
+            const shutterZ = closed ? -5.1 : -6.91;
+            this.windowShutter.position.z = this.reducedMotion?.matches || !delta ? shutterZ
+                : THREE.MathUtils.damp(this.windowShutter.position.z, shutterZ, 12, delta);
+            this.shutterSite.position.z = this.windowShutter.position.z + this.shutterPull.position.z;
+            this.draftPaper.rotation.z = closed ? .06 : .43+sway*.18;
             this.lamp.visible=!s.memory && (!held || !this.inspectionReturn || inspectingLock);
             if (!this.lamp.visible) return;
             this.lamp.rotation.set(0,0,0);

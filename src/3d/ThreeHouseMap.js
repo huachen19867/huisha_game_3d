@@ -76,6 +76,8 @@
                 text: copyText('housemap.key_board.text') },
             { id: 'front_gate', title: copyText('housemap.front_gate.title'), area: 'porch', position: {x: 0.45, y: 1.27, z: 4.61}, radius: 2,
                 text: copyText('housemap.front_gate.text') },
+            { id:'draft_window', title:copyText('draft.title'), area:'corridor', position:{x:-1.21,y:1.62,z:-6.11},
+                radius:2.1, journal:false, text:copyText('draft.open') },
             { id: 'letter', title: copyText('housemap.letter.title'), position: { x: 2.65, y: 1.1, z: 3.95 }, radius: 1.85,
                 text: copyText('housemap.letter.text') },
             { id: 'family_photo_copy', title: copyText('familyPhoto.title'), area:'hall', inventoryOnly:true,

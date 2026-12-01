@@ -1225,6 +1225,17 @@ function inspect(item) {
         open(item.title,copyText('main.inspect.49'),[[copyText('bus.bridgeAsk'),askDriver],[copyText('main.inspect.52'),()=>ending('leave')],[copyText('main.inspect.51'),close]]);
         return;
     }
+    if (item.id === 'draft_window') {
+        const closed = story.state.draftWindowClosed;
+        open(item.title, copyText(closed ? 'draft.shut' : 'draft.open'), [
+            [copyText(closed ? 'draft.slideOpen' : 'draft.slideShut'), () => {
+                story.state.draftWindowClosed = !closed;
+                audio.swingDoor(!closed);
+                close();
+            }], [copyText('chapter-ui.household'), close]
+        ]);
+        return;
+    }
     if (item.id === 'letter') {
         const choices = [[copyText('memoryjournal.show'), close]];
         if (!story.state.records.includes('family_photo_copy')) {
@@ -1240,7 +1251,11 @@ function inspect(item) {
     if (item.id === 'portrait') { portrait(); return; }
     if (item.id === 'altar' && !story.state.opened && story.state.lamp !== 'lit') {
         const take = story.state.lamp === 'out' ? copyText('main.inspect.54') : copyText('main.inspect.55');
-        readRecord(item, [[take, () => { if (story.takeLamp()) audio.latch(); close(); }], [copyText('main.inspect.56'), close]]);
+        const out = story.state.lamp === 'out';
+        readRecord(out ? {...item, text:copyText('draft.candle')} : item, [
+            [take, () => { if (story.takeLamp()) audio.latch(); close(); }],
+            [copyText(out ? 'draft.keepLamp' : 'main.inspect.56'), close]
+        ]);
         return;
     }
     if (item.id === 'threshold') {
@@ -1546,7 +1561,7 @@ try {
                 if($('objective').textContent!==headline) $('objective').textContent=headline;
             }
             if (!paused && story.state.lamp === 'lit' && story.inDraft(position) && !story.state.shielded) {
-                story.crossDraft(scene.playerSnapshot()); updateStatus();
+                if (story.crossDraft(scene.playerSnapshot())) { updateStatus(); showToast(copyText('draft.extinguished')); }
             }
             if (scene.inspectionKind === 'portrait' && !reader.open) updatePortrait();
             if (scene.inspectionKind === 'document' && !reader.open) updateDocument();

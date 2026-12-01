@@ -3,7 +3,7 @@
     const game = global.Huisha3D || (global.Huisha3D = {});
     const SAVE_KEY = 'huisha.3d.homecoming.v1';
     const symbols = [copyText('story.symbols'), copyText('story.symbols.2'), copyText('story.symbols.3'), copyText('story.symbols.4')];
-    const freshState = () => ({ clerkKnowsAddress:false, clerkExplainedPost:false, askedAboutRoad:false, lookingForStrip:false, stripNoteLeft:false, keyAtBooth:false, closedDoors: [], arrival: 'intro', chapterEdition: 2, basketDown:false, cellarOpen:false, filterClear:false, sumpDrained:false, oldCoffinLatch:false, gear: [], wardrobeOpen: false, chestOpen: false, cardiganPlace: 'chest', calibrated: false, offerings: [], coffinCordsAside: false, coffinOpen: false, photoFiled:false, busCalled: false, records: [], pinnedRecords: [], visitedAreas: [], wheels: [0, 0, 0], opened: false, portrait: false, portraitBackRead: false, ending: false,
+    const freshState = () => ({ clerkKnowsAddress:false, clerkExplainedPost:false, askedAboutRoad:false, lookingForStrip:false, draftWindowClosed:false, stripNoteLeft:false, keyAtBooth:false, closedDoors: [], arrival: 'intro', chapterEdition: 2, basketDown:false, cellarOpen:false, filterClear:false, sumpDrained:false, oldCoffinLatch:false, gear: [], wardrobeOpen: false, chestOpen: false, cardiganPlace: 'chest', calibrated: false, offerings: [], coffinCordsAside: false, coffinOpen: false, photoFiled:false, busCalled: false, records: [], pinnedRecords: [], visitedAreas: [], wheels: [0, 0, 0], opened: false, portrait: false, portraitBackRead: false, ending: false,
         uniformTaken:false, courtyard: false, crossedYard: false, wellEscaped:false, wellScrapPlace:'rim', wellRopeFreed:false, bucketParked:false, wellGripOpen:false, maskHung:false, formJoined:false, buckets: [0, 0], waterSolved: false, departure: null, rememberPlace:null, position: null, lamp: 'altar', shielded: false,
         memory: null, memoryReturn: null, phoneViews: [], documentViews: {}, fareTinOpen: false, familyLetterTaken:false, heightStripTaken: false, riceStage:'covered', porkOnRice:false, leakMuffled:false, stoveLit:false, schoolFormsCompared: false, legacySchoolSolved: false, reasoningRevision: 3, deductions: { school: false, hospital: false, crash: false }, drafts: {} });
     const validPose = pose => pose && [pose.x, pose.z, pose.yaw, pose.pitch].every(Number.isFinite);
@@ -19,6 +19,7 @@
                         ? saved.arrival : 'home';
                     this.state.records = [...new Set((Array.isArray(saved.records) ? saved.records : []).filter(id =>
                         (game.WORLD_MAP || game.MAIN_HALL_MAP).interactables.some(item => item.id === id) || id === 'portrait_back'))];
+                    this.state.draftWindowClosed = saved.draftWindowClosed === true;
                     this.state.clerkKnowsAddress=saved.clerkKnowsAddress===true || (!Object.hasOwn(saved,'clerkKnowsAddress') && this.state.records.includes('forwarding_slip'));
                     this.state.clerkExplainedPost=saved.clerkExplainedPost===true || this.state.records.includes('forwarding_slip');
                     this.state.askedAboutRoad=saved.askedAboutRoad===true;
@@ -222,7 +223,7 @@
             if (this.state.opened || this.state.memory || this.state.lamp === 'lit') return false;
             this.state.lamp = 'lit'; this.state.shielded = false; this.save(); return true;
         }
-        inDraft({x,z}) { return z < -4.1 && z > -6.5 && x < .49; }
+        inDraft({x,z}) { return !this.state.draftWindowClosed && z < -4.1 && z > -6.5 && x < .49; }
         crossDraft(pose) {
             if (this.state.lamp !== 'lit' || this.state.shielded || !this.inDraft(pose)) return false;
             this.state.lamp = 'out'; this.save(pose); return true;
@@ -458,7 +459,7 @@
             if (this.state.courtyard) return this.state.crossedYard ? copyText('story.objective.18') : copyText('story.objective.19');
             if (this.state.ending || this.state.opened) return copyText('story.objective.20');
             if (this.state.lamp === 'out') return copyText('story.objective.21');
-            if (this.state.lamp === 'lit') return copyText('story.objective.22');
+            if (this.state.lamp === 'lit') return copyText(this.state.draftWindowClosed ? 'draft.carry' : 'story.objective.22');
             const hall = this.firstHallObjective();
             if (hall) return hall;
             if (this.state.records.includes('lock')) return copyText('story.objective.23');

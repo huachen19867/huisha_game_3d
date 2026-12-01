@@ -324,6 +324,42 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 收起照片
 
+`draft.title`
+
+走廊的推窗
+
+`draft.open`
+
+窗纸裂了，垂下来的一角直往屋里扑。窗板推到了墙边，铜拉手露在窗台一头。
+
+`draft.shut`
+
+木板已经拉到头了。我把手背贴在板缝上，没有风。
+
+`draft.slideOpen`
+
+把窗板推回墙边
+
+`draft.slideShut`
+
+拉上窗板
+
+`draft.carry`
+
+窗板已经合上。把灯提到走廊尽头，看看后门的门闩。
+
+`draft.extinguished`
+
+窗纸一响，手里的灯灭了。
+
+`draft.candle`
+
+灯还在我手上，玻璃罩里的火已经灭了。供桌上两支蜡烛还亮着。
+
+`draft.keepLamp`
+
+提着灯离开
+
 `housemap.altar.title`
 
 守夜灯
