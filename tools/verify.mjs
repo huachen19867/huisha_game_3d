@@ -254,7 +254,13 @@ house.createArchitecture(); house.createProps(); await house.loadModels();
             assert.ok(Math.abs(arm.upper.scale.y-.389)<1e-6 && Math.abs(arm.lower.scale.y-.374)<1e-6);
         }
     }
-    for(let i=0;i<173;i++)well.update(.05);
+    const west=well.firstRunningPose({x:-4.4,z:-22,yaw:0,pitch:0});
+    for(let d=0;d<.65;d+=.1)
+        assert.ok(rig.controls.canOccupy(west.x+Math.sin(west.yaw)*d,west.z+Math.cos(west.yaw)*d),'first steps from the far side clear the well');
+    for(let i=0;i<171;i++)well.update(.05);
+    assert.ok(well.showingExit && well.phase==='film');
+    assert.ok(Math.abs(camera.position.z+20.65)<.01);
+    for(let i=0;i<14;i++)well.update(.05);
     assert.equal(well.phase,'chase');
     assert.ok(Math.abs(camera.position.z+20.65)<.01,'film returns to the actual well interaction position');
     for(let i=0;i<180 && well.phase==='chase';i++)well.update(.05);

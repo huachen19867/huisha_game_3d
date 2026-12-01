@@ -3939,7 +3939,7 @@ E / 点击　〔1〕
 
 `main.words.run`
 
-跑！右边亮门灯的是灶间。
+往亮着门灯的灶间跑！
 
 `main.words.caught`
 
@@ -3971,7 +3971,7 @@ E / 点击　〔1〕
 
 `main.headline.onframe`
 
-甩开井里的东西
+跑出院子，或进灶间躲开她
 
 `main.text.9`
 

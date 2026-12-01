@@ -181,6 +181,8 @@
             if(this.phase==='film' || this.phase==='chase' || this.house.story.state.memory)return;
             const h=this.house;this.returnPose=h.controls.snapshot();this.time=0;this.phase='film';
             this.doorwayCall=null;
+            this.escapePose=this.firstRunningPose(this.returnPose);
+            this.showingExit=false;
             this.setHemTorn(h.story.state.wellEscaped);
             if(!h.story.state.wellRopeFreed){
                 h.story.state.wellRopeFreed=true;h.story.save(this.returnPose);
@@ -188,8 +190,27 @@
             this.root.visible=true;h.controls.clear();this.pose(0,true);this.frameFilm();
             h.onWatchEvent?.('film',0);
         }
+        firstRunningPose(pose){
+            const door={x:6.4,z:-21.4};
+            const clearTo=point=>{
+                const dx=point.x-pose.x,dz=point.z-pose.z;
+                const steps=Math.ceil(Math.hypot(dx,dz)/.12);
+                for(let n=1;n<=steps;n++)
+                    if(!this.house.controls.canOccupy(pose.x+dx*n/steps,pose.z+dz*n/steps))return false;
+                return true;
+            };
+            const aim=clearTo(door)?door:this.pathTo(door,pose).reverse().find(clearTo);
+            return {...pose,yaw:aim?Math.atan2(aim.x-pose.x,aim.z-pose.z):pose.yaw,pitch:0};
+        }
         frameFilm(){
             const h=this.house,t=this.time;
+            if(t>=8.22){
+                if(!this.showingExit){
+                    h.controls.teleport(this.escapePose);
+                    this.showingExit=true;
+                }
+                return;
+            }
             const pull=h.reducedMotion?.matches?1:smooth(t,4.82,7.65);
             h.camera.position.set(-2.42+.91*pull,1.25+.43*pull,-20.63+1.44*pull);
             const face=smooth(t,2.58,4.08);
@@ -198,16 +219,16 @@
         }
         release(){
             if(this.phase!=='film')return;
-            const h=this.house,pose=this.returnPose;
+            const h=this.house;
             this.pose(8.2,true);
             this.phase='chase';this.time=0;this.step=0;this.plan=0;this.route=[];
             this.trail=[this.root.position.clone()];
-            h.controls.teleport({...pose,yaw:Math.atan2(6.4-pose.x,-21.4-pose.z),pitch:0});
+            h.controls.teleport(this.escapePose);
             this.returnPose=null;h.onWatchEvent?.('run',0);
         }
         // Four-neighbour route on the same solid geometry used by player movement.
-        pathTo(target){
-            const h=this.house,r=this.root.position,unit=.38;
+        pathTo(target,r=this.root.position){
+            const h=this.house,unit=.38;
             const cell=(x,z)=>[Math.round(x/unit),Math.round(z/unit)];
             const [sx,sz]=cell(r.x,r.z),[tx,tz]=cell(target.x,target.z);
             const start={x:sx,z:sz,parent:null},queue=[start],seen=new Set([sx+','+sz]);
@@ -302,7 +323,7 @@
                 for(const beat of [1.74,2.47])if(previous<beat && this.time>=beat)h.onWatchEvent?.('crease',0);
                 if(previous<7.96 && this.time>=7.96)h.onWatchEvent?.('land',0);
                 this.pose(this.time,true);this.frameFilm();
-                if(this.time>=8.6)this.release();
+                if(this.time>=9.18)this.release();
                 return;
             }
             if(!s.opened || s.memory)return;
