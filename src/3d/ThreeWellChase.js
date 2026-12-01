@@ -178,7 +178,7 @@
             this.coat.geometry.setDrawRange(0,torn?this.tornIndexCount:Infinity);
         }
         begin(){
-            if(this.phase==='film' || this.phase==='chase' || this.house.story.state.memory)return;
+            if(this.phase==='film' || this.phase==='chase' || this.phase==='fall' || this.house.story.state.memory)return;
             const h=this.house;this.returnPose=h.controls.snapshot();this.time=0;this.phase='film';
             this.doorwayCall=null;
             this.escapePose=this.firstRunningPose(this.returnPose);
@@ -218,13 +218,37 @@
             h.camera.lookAt(-3-.18*(1-face),T.MathUtils.lerp(.91,rise,face)-.14*pull,-21.45+.60*pull);
         }
         release(){
-            if(this.phase!=='film')return;
+            if(this.phase==='film')this.startRun();
+        }
+        retry(){
+            if(this.phase==='quiet' && this.escapePose && !this.house.story.state.memory)this.startRun();
+        }
+        startRun(){
             const h=this.house;
+            this.root.visible=true;
             this.pose(8.2,true);
             this.phase='chase';this.time=0;this.step=0;this.plan=0;this.route=[];
             this.trail=[this.root.position.clone()];
             h.controls.teleport(this.escapePose);
             this.returnPose=null;h.onWatchEvent?.('run',0);
+        }
+        stumble(){
+            const h=this.house;
+            this.phase='fall';
+            this.time=0;
+            this.eyeBeforeFall=h.camera.position.clone();
+            this.returnPose={x:0,z:-14.75,yaw:Math.PI,pitch:0};
+            h.controls.clear();
+            h.story.save(this.returnPose);
+            h.onWatchEvent?.('stumble',0);
+        }
+        recover(){
+            if(this.phase!=='fall')return;
+            const h=this.house;
+            this.phase='quiet';this.root.visible=false;
+            h.controls.teleport(this.returnPose);
+            this.returnPose=null;
+            h.onWatchEvent?.('caught',0);
         }
         // Four-neighbour route on the same solid geometry used by player movement.
         pathTo(target,r=this.root.position){
@@ -317,6 +341,17 @@
         }
         update(dt){
             const h=this.house,s=h.story.state,p=h.camera.position;
+            if(this.phase==='fall'){
+                if(h.isReading?.())return;
+                this.time+=dt;
+                if(!h.reducedMotion?.matches){
+                    p.y=T.MathUtils.lerp(this.eyeBeforeFall.y,.48,smooth(this.time,.06,.58));
+                    const feet=this.root.position;
+                    h.camera.lookAt(feet.x,Math.max(.12,p.y-.38),feet.z);
+                }
+                if(this.time>=.78)this.recover();
+                return;
+            }
             if(this.phase==='film'){
                 if(h.isReading?.())return;
                 const previous=this.time;this.time+=dt;
@@ -366,8 +401,7 @@
                 h.onWatchEvent?.('step',(dx*right[0]+dz*right[2])/Math.max(1,Math.hypot(dx,dz)));
             }
             if(this.time>=1.9 && Math.hypot(pos.x-p.x,pos.z-p.z)<.56){
-                this.phase='quiet';this.root.visible=false;h.controls.teleport({x:0,z:-14.75,yaw:Math.PI,pitch:0});
-                h.story.save(h.controls.snapshot());h.onWatchEvent?.('caught',0);
+                this.stumble();
             }
         }
     }

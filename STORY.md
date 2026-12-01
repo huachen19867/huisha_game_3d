@@ -3943,7 +3943,19 @@ E / 点击　〔1〕
 
 `main.words.caught`
 
-我摔在门槛上。院子里只剩雨声。
+膝盖先着了地。我抬手挡了一下，耳边擦过一阵纸响。再睁眼，手已经撑在通往正厅的门槛上。井边空了。
+
+`well.fall.title`
+
+摔在门槛边
+
+`well.fall.stand`
+
+扶着门框站起来
+
+`well.fall.retry`
+
+从井边重新跑
 
 `main.words.safe`
 

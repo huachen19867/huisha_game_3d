@@ -853,7 +853,8 @@
                 this.clerkHead.rotation.y=THREE.MathUtils.damp(this.clerkHead.rotation.y,turn,4,delta);
                 this.clerkHead.rotation.x=THREE.MathUtils.damp(this.clerkHead.rotation.x,nearby?0:.21,3,delta);
             }
-            this.watch.update(this.watch.phase==='film'?Math.min(elapsed,.25):delta);
+            const cinematic = this.watch.phase === 'film' || this.watch.phase === 'fall';
+            this.watch.update(cinematic ? Math.min(elapsed,.25) : delta);
             this.portrait.update(delta);
             this.documents?.update(delta);
             this.moveDoor(delta);

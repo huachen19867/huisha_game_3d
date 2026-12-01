@@ -60,7 +60,7 @@ const inputGuide = copyText('main.inputguide');
 let listeningSite=null, remainingDrops=0;
 let stopDrive, replayOnly = false, restoreMouse = false;
 let mode = 'title', scene, lastFocus, saveTimer, portraitUiState, documentUiState;
-const isPaused = () => mode !== 'game' || reader.open || document.hidden || scene?.watch?.phase==='film' || !!scene?.inspectionReturn;
+const isPaused = () => mode !== 'game' || reader.open || document.hidden || scene?.watch?.phase==='film' || scene?.watch?.phase==='fall' || !!scene?.inspectionReturn;
 function updateLoadStatus() {
     $('load-status').textContent = assetErrors.size
         ? copyText('main.updateloadstatus', [...assetErrors].join('、'))
@@ -1356,7 +1356,7 @@ $('lock-photo-toggle').addEventListener('click', () => showLockPhoto($('lock-pho
 $('lock-leave').addEventListener('click', () => leaveInspection());
 $('lock-records').addEventListener('click', () => journal(true));
 $('lock-hint').addEventListener('click', () => guidance(0, true));
-let toastTimer;
+let toastTimer, yardMessageTimer;
 function startListening(site,drops){
     listeningSite=site;remainingDrops=drops;
 }
@@ -1423,6 +1423,10 @@ evidenceJournal.mountInspector($('lock-inspector'));
 evidenceJournal.mountInspector($('water-inspector'));
 window.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing || event.repeat) return;
+    if(scene?.watch?.phase==='fall'){
+        if(event.code==='Escape'){event.preventDefault();scene.watch.recover();}
+        return;
+    }
     if(scene?.watch?.phase==='film'){
         if(event.code==='Escape'){event.preventDefault();scene.watch.release();}
         return;
@@ -1524,12 +1528,22 @@ try {
             if(kind==='run'){
                 $('well-film').hidden=true;restoreMouse=!!window.matchMedia?.('(pointer:fine)').matches;resumeWorld();
             }
-            const words={run:copyText('main.words.run'),caught:copyText('main.words.caught'),safe:copyText(story.state.bucketParked?'well.seat.safeQuiet':'main.words.safe')};
+            if(kind==='stumble'){
+                panel.hidden=true;audio.knock();return;
+            }
+            if(kind==='caught'){
+                audio.resetPosition();
+                open(copyText('well.fall.title'),copyText('main.words.caught'),[
+                    [copyText('well.fall.stand'),close],
+                    [copyText('well.fall.retry'),()=>{close();scene.watch.retry();}]
+                ]);
+                return;
+            }
+            const words={run:copyText('main.words.run'),safe:copyText(story.state.bucketParked?'well.seat.safeQuiet':'main.words.safe')};
             panel.hidden=false;panel.textContent=words[kind];panel.dataset.cue=kind;
-            if(kind==='caught')audio.knock();
-            if(kind==='safe'||kind==='caught')audio.resetPosition();
-            const message=panel.textContent;
-            setTimeout(()=>{if(panel.textContent===message)panel.hidden=true;},4200);
+            if(kind==='safe')audio.resetPosition();
+            clearTimeout(yardMessageTimer);
+            yardMessageTimer=setTimeout(()=>{panel.hidden=true;},4200);
         },
         onScaleEvent: event => {
             if (event.phase === 'ready') {
