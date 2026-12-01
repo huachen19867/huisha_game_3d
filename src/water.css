@@ -2,6 +2,7 @@
     width: min(430px, calc(100vw - 24px)); max-height: 55dvh; overflow: auto;
     padding: 16px 20px; background: #192018f7; border-color: #847758;
 }
+#water-inspector .inspection-notes:has(.evidence-empty) { display:none; }
 .water-heading, .water-links { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .water-heading h2 { margin:0; font-size:25px; letter-spacing:.16em; }
 .water-heading button, .water-links button { background:transparent; border:0; padding:6px 10px; min-height:44px; font-size:15px; }
@@ -9,6 +10,8 @@
 .bucket-pair, .water-controls { display:grid; gap:8px; }
 .bucket-pair { grid-template-columns:1fr 1fr; }
 .bucket-pair button { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px; min-height:60px; padding:10px 12px; text-align:left; border:1px solid #756e59; }
+.bucket-pair button::after { content:""; flex-basis:100%; height:5px; border-radius:2px; background:linear-gradient(to right,#93c5c0 0 var(--water-level,0%),#55574a var(--water-level,0%) 100%); }
+.water-controls button:disabled { cursor:default; opacity:.45; }
 .bucket-pair strong { font-size:17px; } .bucket-pair span { font:15px system-ui,sans-serif; }
 .bucket-pair button[aria-pressed="true"] { background:#4a412b; border-color:#e4c77c; box-shadow:inset 0 -3px #e4c77c; }
 .water-controls { margin:12px 0 8px; grid-template-columns:1fr 1fr 1.55fr; }

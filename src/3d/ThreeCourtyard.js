@@ -442,7 +442,7 @@
         beginWeigh() {
             const s = this.house.story.state;
             if (this.weighing || !s.opened || s.waterSolved || this.house.inspectionKind !== 'water') return false;
-            this.weighing = { time: 0, amount: s.buckets[1], checked: false, accepted: false };
+            this.weighing = { time: 0, bucket: this.selected, amount: s.buckets[this.selected], checked: false, accepted: false };
             // Accessibility preference skips travel, but still requires this explicit action.
             if (this.house.reducedMotion?.matches) this.update(2);
             return true;
@@ -462,9 +462,12 @@
             this.pan.position.y = panY;
             this.needle.rotation.z = (4 - weight) * 0.26;
             this.buckets.forEach((bucket, i) => {
-                const targetX = i === 1 ? THREE.MathUtils.lerp(8.45, 9.4, load) : 7.65;
-                const targetY = i === 1 ? THREE.MathUtils.lerp(0.98, 1.02 + panY + 0.03, load) + lift : 0.98;
-                const targetZ = i === 1 ? THREE.MathUtils.lerp(-22.55, -22.5, load) : -22.55;
+                const moving = i === (trial?.bucket ?? 1);
+                const travel = moving ? load : 0;
+                const targetX = THREE.MathUtils.lerp(i ? 8.45 : 7.65, 9.4, travel);
+                const targetY = THREE.MathUtils.lerp(.98, 1.05 + panY, travel) + (moving ? lift : 0);
+                // Carry the small pail in front of the large pail and dial.
+                const targetZ = THREE.MathUtils.lerp(-22.55, -22.5, travel) + (i ? 0 : .70 * Math.sin(Math.PI * travel));
                 const move = trial ? 1 : step;
                 bucket.position.x += (targetX - bucket.position.x) * move;
                 bucket.position.y += (targetY - bucket.position.y) * move;
@@ -530,8 +533,8 @@
             if (trial) {
                 trial.time = Math.min(1.85, trial.time + (this.house.reducedMotion?.matches ? 2 : Math.max(0, delta)));
                 if (!trial.checked && trial.time >= 0.55) {
-                    trial.checked = true; trial.accepted = this.house.story.weighWater();
-                    this.house.onScaleEvent?.({ phase: 'weighed', success: trial.accepted, amount: trial.amount });
+                    trial.checked = true; trial.accepted = this.house.story.weighWater(trial.bucket);
+                    this.house.onScaleEvent?.({ phase: 'weighed', success: trial.accepted, amount: trial.amount, bucket: trial.bucket });
                 }
             }
             this.releaseProgress = immediate || this.house.reducedMotion?.matches ? Number(s.waterSolved)
@@ -567,9 +570,9 @@
         frame() {
             const h = this.house, width = h.root?.clientWidth || 1280, height = h.root?.clientHeight || 720;
             const sidePanel = width >= 900 || (height <= 520 && width > 680);
-            h.camera.setViewOffset(width, height, sidePanel ? width * 0.19 : 0, sidePanel ? 0 : height * 0.12, width, height);
+            h.camera.setViewOffset(width, height, sidePanel ? width * 0.19 : 0, sidePanel ? 0 : height * (width < 600 ? .19 : .12), width, height);
             const distance = 3.8;
-            h.camera.fov = Math.max(h.inspectionFov || 66, THREE.MathUtils.radToDeg(2 * Math.atan(4.8 / (2 * distance * h.camera.aspect * (sidePanel ? 0.55 : 1)))));
+            h.camera.fov = Math.max(h.inspectionFov || 66, THREE.MathUtils.radToDeg(2 * Math.atan((width < 600 ? 4.4 : 4.8) / (2 * distance * h.camera.aspect * (sidePanel ? 0.55 : 1)))));
             h.camera.updateProjectionMatrix();
             h.camera.position.set(8.5, 2.7, -22.55 + distance);
             h.camera.lookAt(8.5, 0.7, -22.55); h.camera.updateMatrixWorld(true);

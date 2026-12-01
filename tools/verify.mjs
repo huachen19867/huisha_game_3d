@@ -616,6 +616,13 @@ for (const [width, height] of [[1280, 720], [390, 844], [844, 390], [390, 640], 
 }
 assert.equal(story.weighWater(), false, 'empty pails cannot release the drawer');
 const scaleEvents = []; house.onScaleEvent = event => scaleEvents.push(event);
+house.courtyard.selected = 0;
+story.state.buckets = [3,4]; house.beginWaterInspection(); house.courtyard.beginWeigh(); house.courtyard.update(.55);
+assert.equal(house.courtyard.buckets[0].position.x,9.4);
+assert.equal(house.courtyard.buckets[1].position.x,8.45);
+assert.equal(scaleEvents.at(-1).amount,3);assert.equal(story.state.waterSolved,false);
+house.endInspection();
+house.courtyard.selected = 1;
 for (const amount of [0, 3, 5]) {
     story.state.buckets = [0, amount]; house.syncState(true); house.beginWaterInspection();
     const beforeTrial = JSON.stringify(story.state);

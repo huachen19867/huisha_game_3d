@@ -305,8 +305,8 @@
             this.save();
             return true;
         }
-        weighWater() {
-            if (!this.state.calibrated || !this.state.opened || this.state.waterSolved || this.state.buckets[1] !== 4) return false;
+        weighWater(bucket = 1) {
+            if (bucket !== 1 || !this.state.calibrated || !this.state.opened || this.state.waterSolved || this.state.buckets[1] !== 4) return false;
             this.state.waterSolved = true; this.save(); return true;
         }
         signalBus(direction) {

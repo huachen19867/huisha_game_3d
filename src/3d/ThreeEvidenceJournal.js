@@ -40,7 +40,8 @@
                 remove.addEventListener('click', () => {
                     this.story.togglePin(record.id); this.sync();
                     // The removed card no longer owns a focus target. Keep keyboard focus in this view.
-                    const target = container.querySelector('button') || container.closest('details')?.querySelector('summary')
+                    const target = container.querySelector('button') || container.closest('#water-inspector')?.querySelector('#water-records')
+                        || container.closest('details')?.querySelector('summary')
                         || container.closest('.evidence-journal')?.querySelector('select');
                     target?.focus({ preventScroll: true });
                 });

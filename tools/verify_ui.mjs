@@ -457,7 +457,7 @@ try {
     ui.scene.courtyard.update(0.55); assert.match(ui.$('water-status').textContent, /偏重/);
     ui.$('water-leave').click(); assert.equal(ui.scene.courtyard.weighing, null);
     assert.deepEqual([...ui.scene.story.state.buckets], [0, 5]); ui.inspect('water_station');
-    assert.equal(ui.$('water-fill').disabled, false);
+    assert.equal(ui.$('water-fill').disabled, true);
     ui.document.querySelector('[data-bucket="1"]').click(); ui.$('water-fill').click(); ui.key('KeyP');
     ui.document.querySelector('[data-bucket="0"]').click(); ui.$('water-empty').click();
     ui.document.querySelector('[data-bucket="1"]').click(); ui.$('water-pour').click(); ui.$('water-fill').click(); ui.$('water-pour').click();

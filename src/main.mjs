@@ -555,10 +555,18 @@ function updateWater(message) {
     $('water-pour').textContent=scene.courtyard.selected?copyText('main.updatewater.3'):copyText('main.updatewater.4');
     if (message) $('water-status').textContent = message;
     document.querySelectorAll('[data-bucket]').forEach(button => {
-        button.setAttribute('aria-pressed', String(Number(button.dataset.bucket) === scene.courtyard.selected));
+        const index = Number(button.dataset.bucket);
+        button.setAttribute('aria-pressed', String(index === (story.state.waterSolved ? 1 : scene.courtyard.selected)));
+        button.style.setProperty('--water-level', (100 * story.state.buckets[index] / (index ? 5 : 3)) + '%');
         button.disabled = story.state.waterSolved || !!scene.courtyard.weighing;
     });
-    for (const id of ['water-fill', 'water-empty', 'water-pour', 'water-weigh']) $(id).disabled = story.state.waterSolved || !!scene.courtyard.weighing;
+    const locked = story.state.waterSolved || !!scene.courtyard.weighing;
+    const index = scene.courtyard.selected;
+    const amount = story.state.buckets[index];
+    $('water-fill').disabled = locked || amount === (index ? 5 : 3);
+    $('water-empty').disabled = locked || amount === 0;
+    $('water-pour').disabled = locked || amount === 0 || story.state.buckets[1-index] === (index ? 3 : 5);
+    $('water-weigh').disabled = locked;
     scene.syncState(); updateStatus();
 }
 function water() {
@@ -569,7 +577,7 @@ function water() {
     updateWater(story.state.waterSolved ? copyText('main.water')
         : copyText('main.water.2'));
     evidenceJournal.sync();
-    (story.state.waterSolved ? $('water-leave') : document.querySelector('[data-bucket]')).focus();
+    (story.state.waterSolved ? $('water-leave') : document.querySelector('[data-bucket][aria-pressed=true]')).focus();
 }
 function waterAction(action) {
     if (reader.open || scene.inspectionKind !== 'water' || story.state.waterSolved || scene.courtyard.weighing) return;
@@ -583,7 +591,7 @@ function waterAction(action) {
     else if (action === 'empty') { changed = story.emptyBucket(index); message = changed ? copyText('main.wateraction.6') : copyText('main.wateraction.7'); }
     else if (action === 'pour') { const amount = story.pourBucket(index); changed = amount > 0; message = amount ? copyText('main.wateraction.8', amount) : copyText('main.wateraction.9'); }
     else if (action === 'weigh') {
-        if (scene.courtyard.beginWeigh() && scene.courtyard.weighing) updateWater(copyText('main.wateraction.10'));
+        if (scene.courtyard.beginWeigh() && scene.courtyard.weighing) updateWater(copyText('main.wateraction.10', copyText(index ? 'index.strong.2' : 'index.strong')));
         return;
     } else return;
     if (changed) audio.water(action);
@@ -1571,7 +1579,7 @@ try {
             }
             event.success ? audio.release() : audio.knock();
             updateWater(event.success ? copyText('main.onscaleevent')
-                : copyText('main.onscaleevent.2', event.amount < 4 ? copyText('main.onscaleevent.3') : copyText('main.onscaleevent.4'), event.amount));
+                : copyText('main.onscaleevent.2', event.amount < 4 ? copyText('main.onscaleevent.3') : copyText('main.onscaleevent.4'), event.amount, copyText(event.bucket ? 'index.strong.2' : 'index.strong')));
         },
         onAssetError: name => { assetErrors.add(name); updateLoadStatus(); },
         onFrame: (position, paused) => {
