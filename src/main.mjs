@@ -340,9 +340,9 @@ function readRecord(item, actions) {
         }
         $('reader-body').prepend(pair);
     }
-    const photographs={uniform_collar:'uniform-name',car_front:'wagon-front',letter:'family-new-year',wedding_photo:'silver-wedding',wedding_sitting:'silver-wedding',bend_photo:'bridge-bicycle',height_stitch:'height-stitch',well_scrap:'well-skirt-paper',scrap_binding:'skirt-binding'};
+    const photographs={uniform_collar:'uniform-name',car_front:'wagon-front',letter:'family-new-year',family_photo_copy:'family-new-year',wedding_photo:'silver-wedding',wedding_sitting:'silver-wedding',bend_photo:'bridge-bicycle',height_stitch:'height-stitch',well_scrap:'well-skirt-paper',scrap_binding:'skirt-binding'};
     if(photographs[item.id]){
-        $('reader-body').prepend(recordPhoto(photographs[item.id],item.title));
+        $('reader-body').prepend(recordPhoto(photographs[item.id],photographs[item.id]==='family-new-year'?copyText('familyPhoto.alt'):item.title));
     }
     if(item.id==='cardigan_detail'){
         const image=document.createElement('img');
@@ -511,8 +511,20 @@ function updateLock(message) {
         button.setAttribute('aria-label', copyText('main.updatelock.2', [copyText('main.updatelock.3'), copyText('main.updatelock.4'), copyText('main.updatelock.5')][index], symbol));
     });
 }
+function showLockPhoto(visible) {
+    const toggle = $('lock-photo-toggle');
+    toggle.setAttribute('aria-expanded', String(visible));
+    toggle.textContent = copyText(visible ? 'familyPhoto.hide' : 'familyPhoto.show');
+    const photo = $('lock-photo');
+    if (visible && !photo.hasAttribute('src')) {
+        photo.src = 'assets/art/family-new-year.jpg';
+        photo.alt = copyText('familyPhoto.alt');
+    }
+    photo.hidden = !visible;
+}
 function leaveInspection(restoreFocus = true) {
     if (!scene?.inspectionReturn) return;
+    if (scene.inspectionKind === 'lock') showLockPhoto(false);
     $('well-seat').hidden=true;
     reader.classList.remove('scene-caption');
     scene.endInspection(); $('lock-inspector').hidden = true; $('water-inspector').hidden = true; $('portrait-inspector').hidden = true; $('phone-inspector').hidden = true; $('document-inspector').hidden = true; $('hud').classList.remove('inspecting');
@@ -530,6 +542,7 @@ function lock() {
     if (reader.open) reader.close();
     releaseMouse();
     touches.clear(); updateTouch(); scene.beginLockInspection();
+    $('lock-photo-toggle').hidden = !story.state.records.includes('family_photo_copy');
     $('lock-inspector').hidden = false; $('hud').classList.add('inspecting');
     updateStatus();
     updateLock(story.state.lamp === 'lit' ? copyText('main.lock.4') : copyText('main.lock.5'));
@@ -1212,6 +1225,18 @@ function inspect(item) {
         open(item.title,copyText('main.inspect.49'),[[copyText('bus.bridgeAsk'),askDriver],[copyText('main.inspect.52'),()=>ending('leave')],[copyText('main.inspect.51'),close]]);
         return;
     }
+    if (item.id === 'letter') {
+        const choices = [[copyText('memoryjournal.show'), close]];
+        if (!story.state.records.includes('family_photo_copy')) {
+            choices.unshift([copyText('familyPhoto.capture'), () => {
+                const photo = game.WORLD_MAP.interactables.find(entry => entry.id === 'family_photo_copy');
+                story.record(photo.id);
+                readRecord(photo, [[copyText('memoryjournal.show'), close]]);
+            }]);
+        }
+        readRecord(item, choices);
+        return;
+    }
     if (item.id === 'portrait') { portrait(); return; }
     if (item.id === 'altar' && !story.state.opened && story.state.lamp !== 'lit') {
         const take = story.state.lamp === 'out' ? copyText('main.inspect.54') : copyText('main.inspect.55');
@@ -1312,6 +1337,7 @@ $('lock-hang').addEventListener('click', () => {
 });
 $('prompt').addEventListener('click', () => scene.interaction.activate());
 document.querySelectorAll('[data-wheel]').forEach(button => button.addEventListener('click', () => rotateLock(Number(button.dataset.wheel))));
+$('lock-photo-toggle').addEventListener('click', () => showLockPhoto($('lock-photo').hidden));
 $('lock-leave').addEventListener('click', () => leaveInspection());
 $('lock-records').addEventListener('click', () => journal(true));
 $('lock-hint').addEventListener('click', () => guidance(0, true));

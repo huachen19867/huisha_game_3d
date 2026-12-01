@@ -1,3 +1,17 @@
+#lock-photo {
+    position: fixed;
+    z-index: 3;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    width: min(27vw, 32dvh, 290px);
+    height: auto;
+    border: 3px solid #332e27;
+    box-shadow: 0 4px 14px #0008;
+    pointer-events: none;
+}
+@media (max-width: 560px) and (orientation: portrait) {
+    #lock-photo { width: min(48vw, 26dvh); }
+}
 #well-seat-view { white-space: pre-line; line-height: 1.65; }
 .lock-inspector {
     position: fixed;

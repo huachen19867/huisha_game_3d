@@ -63,6 +63,7 @@
         <p id="toast" class="toast" role="status" hidden></p>
         <p id="yard-watch" role="status" hidden></p>
     </section>
+    <img id="lock-photo" alt="" hidden>
     <section id="lock-inspector" class="lock-inspector" hidden aria-labelledby="lock-title">
         <div class="lock-heading"><h2 id="lock-title" data-copy="0:housemap.lock.title">归门字轮</h2><span data-copy="0:index.span.7">看向铜轮，按从左到右的顺序转动</span></div>
         <div class="lock-turns" aria-label="转动实体字轮" data-copy="aria:index.div.aria">
@@ -71,7 +72,7 @@
             <button type="button" data-wheel="2" data-copy="0:index.button.5">转动右轮 <kbd>3</kbd><small></small></button>
         </div>
         <p id="lock-status" role="status" data-copy="0:index.lock-status">可以对照已读字迹，再尝试压下门闩。</p>
-        <div class="lock-actions"><button id="lock-hang" type="button" hidden data-copy="0:index.lock-hang">照着活扣，挑起门闩</button><button id="lock-attempt" type="button" data-copy="0:index.lock-attempt">压下门闩</button><button id="lock-records" type="button" data-copy="0:index.lock-records">回查手记 <kbd>J</kbd></button><button id="lock-hint" type="button" data-copy="0:index.lock-hint">需要提示</button><button id="lock-leave" type="button" data-copy="0:index.lock-leave">退回门前 <kbd>E</kbd></button></div>
+        <div class="lock-actions"><button id="lock-hang" type="button" hidden data-copy="0:index.lock-hang">照着活扣，挑起门闩</button><button id="lock-attempt" type="button" data-copy="0:index.lock-attempt">压下门闩</button><button id="lock-photo-toggle" type="button" hidden aria-expanded="false" aria-controls="lock-photo" data-copy="0:familyPhoto.show">对照手机里的全家福</button><button id="lock-records" type="button" data-copy="0:index.lock-records">回查手记 <kbd>J</kbd></button><button id="lock-hint" type="button" data-copy="0:index.lock-hint">需要提示</button><button id="lock-leave" type="button" data-copy="0:index.lock-leave">退回门前 <kbd>E</kbd></button></div>
     </section>
     <section id="water-inspector" class="lock-inspector water-inspector" hidden aria-labelledby="water-title">
         <div class="water-heading"><h2 id="water-title" data-copy="0:main.inspect.15">量水秤</h2><button id="water-leave" aria-label="退出量水秤" data-copy="aria:index.water-leave.aria 0:chapter-ui.household">返回</button></div>

@@ -298,7 +298,31 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 `housemap.letter.text`
 
-一张褪色的过年照片。左边的小桌上点着马灯，右边是贴了春联的木门。我坐在正中间，妈扶着我的胳膊，爸笑得露出了牙。
+我坐在爸妈中间。记得爸按了相机就往回跑，妈还喊他：「来得及，你慢点！」他一屁股坐下来，手刚搭上我的肩，快门就响了。
+
+`familyPhoto.capture`
+
+用手机拍下全家福
+
+`familyPhoto.title`
+
+手机里的全家福
+
+`familyPhoto.caption`
+
+我把手机往后挪了一点，连相片两边也拍进去了。左边那盏煤油灯底下是张小凳，右边的门上贴着「万事如意」。
+
+`familyPhoto.alt`
+
+左边的木凳上亮着油灯，李明坐在父母中间，右边是贴春联的木门。
+
+`familyPhoto.show`
+
+对照手机里的全家福
+
+`familyPhoto.hide`
+
+收起照片
 
 `housemap.altar.title`
 
