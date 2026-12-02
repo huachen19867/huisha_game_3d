@@ -378,6 +378,7 @@
             for (let i = 0; i < 2; i++) {
                 const group = new THREE.Group(); group.position.set(7.65 + i * 0.8, 0.98, -22.55); h.scene.add(group);
                 const radius = i ? 0.25 : 0.21, height = i ? 0.62 : 0.46;
+                group.userData.rim={radius,height};
                 const body = h.mesh(`bucket-${i}`, new THREE.CylinderGeometry(radius, radius * 0.82, height, 32, 1, true),
                     m.wood, [0, height / 2, 0], 'water_station', group);
                 body.material = m.wood.clone(); body.material.side = THREE.DoubleSide;
@@ -395,6 +396,10 @@
                 level.userData.levelHeight = height - 0.08;
                 this.waterParts.push(level); this.buckets.push(group); this.target(group, `bucket${i}`);
             }
+            const streamMaterial=water.clone();
+            streamMaterial.color.setHex(0x94bab7);streamMaterial.transparent=true;streamMaterial.opacity=.74;
+            this.pourStream=h.cylinder('pail-water-stream',.018,.013,1,[0,0,0],streamMaterial);
+            this.pourStream.visible=false;this.pourStream.userData.blocksSight=false;
             h.cylinder('kitchen-water-tank', 0.35, 0.29, 0.95, [10.3, 0.48, -23], m.darkWood, 'water_station');
             const tank = h.cylinder('kitchen-tank-water', 0.32, 0.32, 0.02, [10.3, 0.89, -23], water, 'water_station');
             this.target(tank, 'fill');
@@ -446,15 +451,50 @@
             this.marker.rotation.x = Math.PI / 2;
         }
         target(object, action) { object.userData.waterAction = action; this.targets.push(object); }
+        beginPour(index,amount){
+            this.finishPour();
+            if(!this.house.reducedMotion?.matches)this.pouring={index,amount,time:0,flow:.26+amount*.11};
+        }
+        finishPour(){
+            if(!this.pouring)return;
+            const index=this.pouring.index,bucket=this.buckets[index];
+            bucket.position.set(7.65+index*.8,.98,-22.55);bucket.rotation.z=0;
+            this.pouring=null;this.pourStream.visible=false;
+        }
+        updatePour(dt){
+            const pour=this.pouring;
+            if(!pour)return;
+            pour.time+=dt;
+            const {index,time,flow}=pour,other=1-index;
+            if(time>=.70+flow){this.finishPour();return;}
+            const ease=THREE.MathUtils.smoothstep;
+            const lift=ease(time,0,.35)*(1-ease(time,.35+flow,.70+flow));
+            const direction=index?-1:1,bucket=this.buckets[index];
+            const {height,radius}=bucket.userData.rim,angle=.98*lift;
+            const reach=.8-(radius*Math.cos(.98)+height*Math.sin(.98));
+            bucket.rotation.z=-direction*angle;
+            bucket.position.x=7.65+index*.8+direction*reach*lift;
+            bucket.position.y=.98+.64*lift;
+            this.pourStream.visible=time>.35 && time<.35+flow;
+            if(this.pourStream.visible){
+                const top=bucket.position.y+height*Math.cos(angle)-radius*Math.sin(angle);
+                const fraction=(time-.35)/flow;
+                const liters=this.house.story.state.buckets[other]-pour.amount*(1-fraction);
+                const bottom=1.015+this.waterParts[other].userData.levelHeight*liters/(other?5:3);
+                this.pourStream.position.set(this.buckets[other].position.x,(top+bottom)/2,bucket.position.z);
+                this.pourStream.scale.y=top-bottom;
+            }
+        }
         beginWeigh() {
             const s = this.house.story.state;
             if (this.weighing || !s.opened || s.waterSolved || this.house.inspectionKind !== 'water') return false;
+            this.finishPour();
             this.weighing = { time: 0, bucket: this.selected, amount: s.buckets[this.selected], checked: false, accepted: false };
             // Accessibility preference skips travel, but still requires this explicit action.
             if (this.house.reducedMotion?.matches) this.update(2);
             return true;
         }
-        cancelWeigh() { this.weighing = null; this.updateScalePose(1); }
+        cancelWeigh() { this.finishPour();this.weighing = null; this.updateScalePose(1); }
         updateScalePose(step) {
             const s = this.house.story.state, trial = this.weighing;
             const ease = value => { const t = Math.max(0, Math.min(1, value)); return t * t * (3 - 2 * t); };
@@ -527,7 +567,7 @@
             this.syncPacket(s);
             this.marker.visible = this.house.inspectionKind === 'water' && !s.waterSolved;
             if (immediate) {
-                this.weighing = null;
+                this.finishPour();this.weighing = null;
                 this.releaseProgress = s.waterSolved ? 1 : 0;
                 this.house.swingLeaf('yard_gate',this.gate,this.gateSpec,s.waterSolved,0,true);
                 this.update(1, true);
@@ -551,11 +591,18 @@
             this.updateLinkage();
             const step = immediate || this.house.reducedMotion?.matches ? 1 : Math.min(1, delta * 8);
             this.updateScalePose(step);
+            this.updatePour(delta);
             this.buckets.forEach((bucket, i) => {
                 const level = this.waterParts[i], capacity = i ? 5 : 3;
-                const height = level.userData.levelHeight * s.buckets[i] / capacity;
-                level.scale.y += (Math.max(0.002, height) - level.scale.y) * step;
-                level.position.y = 0.035 + level.scale.y / 2; level.visible = s.buckets[i] > 0;
+                let liters=s.buckets[i];
+                if(this.pouring){
+                    const {amount,time,index,flow}=this.pouring;
+                    const remaining=amount*(1-THREE.MathUtils.clamp((time-.35)/flow,0,1));
+                    liters+=i===index?remaining:-remaining;
+                }
+                const height = level.userData.levelHeight * liters / capacity;
+                level.scale.y += (Math.max(0.002, height) - level.scale.y) * (this.pouring?1:step);
+                level.position.y = 0.035 + level.scale.y / 2; level.visible = liters > 0;
             });
             this.drawer.position.z += ((s.waterSolved ? -21.57 : -22.23) - this.drawer.position.z) * step;
             this.tareWeight.visible=s.calibrated;

@@ -625,9 +625,10 @@ function waterAction(action) {
     }
     const index = scene.courtyard.selected;
     let changed = false, message;
+    if(action==='fill' || action==='empty')scene.courtyard.finishPour();
     if (action === 'fill') { changed = story.fillBucket(index); message = changed ? copyText('main.wateraction.4') : copyText('main.wateraction.5'); }
     else if (action === 'empty') { changed = story.emptyBucket(index); message = changed ? copyText('main.wateraction.6') : copyText('main.wateraction.7'); }
-    else if (action === 'pour') { const amount = story.pourBucket(index); changed = amount > 0; message = amount ? copyText('main.wateraction.8', amount) : copyText('main.wateraction.9'); }
+    else if (action === 'pour') { const amount = story.pourBucket(index); changed = amount > 0; if(changed)scene.courtyard.beginPour(index,amount); message = amount ? copyText('main.wateraction.8', amount) : copyText('main.wateraction.9'); }
     else if (action === 'weigh') {
         if (scene.courtyard.beginWeigh() && scene.courtyard.weighing) updateWater(copyText('main.wateraction.10', copyText(index ? 'index.strong.2' : 'index.strong')));
         return;

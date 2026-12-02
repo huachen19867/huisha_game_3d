@@ -486,6 +486,11 @@ try {
     assert.deepEqual([...ui.scene.story.state.buckets],[0,5]);ui.key('KeyE');
     assert.equal(ui.$('water-fill').disabled, true);
     ui.document.querySelector('[data-bucket="1"]').click(); ui.$('water-fill').click(); ui.key('KeyP');
+    ui.scene.courtyard.update(.48);
+    assert.ok(ui.scene.courtyard.pourStream.visible && ui.scene.courtyard.buckets[1].rotation.z>0);
+    ui.$('water-leave').click();
+    assert.equal(ui.scene.courtyard.pourStream.visible,false);assert.equal(ui.scene.courtyard.buckets[1].rotation.z,0);
+    assert.deepEqual([...ui.scene.story.state.buckets],[3,2]);ui.inspect('water_station');
     ui.document.querySelector('[data-bucket="0"]').click(); ui.$('water-empty').click();
     ui.document.querySelector('[data-bucket="1"]').click(); ui.$('water-pour').click(); ui.$('water-fill').click(); ui.$('water-pour').click();
     assert.deepEqual([...ui.scene.story.state.buckets], [3, 4]);
