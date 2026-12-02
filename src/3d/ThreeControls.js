@@ -6,6 +6,7 @@
             Object.assign(this, { camera, domElement, map, story, isPaused, getDoorAngle, getPreferences });
             this.keys = new Set();
             this.lastForwardTap = -Infinity;
+            this.standProgress = 1;
             this.height = 0; this.verticalSpeed = 0; this.grounded = true;
             this.touchMove = { x: 0, y: 0 };
             const start = this.startPose();
@@ -129,6 +130,10 @@
             this.grounded = this.height <= floor && this.verticalSpeed <= 0;
             if (this.grounded) this.verticalSpeed = 0;
             pos.y = this.map.playerStart.y + this.height;
+            if (this.standProgress < 1) {
+                this.standProgress = Math.min(1,this.standProgress + step / .72);
+                pos.y -= (this.map.playerStart.y - .48) * (1 - THREE.MathUtils.smoothstep(this.standProgress,0,1));
+            }
             const forward = Number(this.keys.has('KeyW') || this.keys.has('ArrowUp')) - Number(this.keys.has('KeyS') || this.keys.has('ArrowDown')) + this.touchMove.y;
             const right = Number(this.keys.has('KeyD') || this.keys.has('ArrowRight')) - Number(this.keys.has('KeyA') || this.keys.has('ArrowLeft')) + this.touchMove.x;
             // Forward cross up yields the camera's right axis; the old prototype reversed it.
@@ -230,14 +235,15 @@
             return gapX * gapX + gapZ * gapZ < this.playerRadius * this.playerRadius;
         }
         snapshot() { return { x: this.camera.position.x, z: this.camera.position.z, yaw: this.yaw, pitch: this.pitch }; }
-        teleport(pose) {
+        teleport(pose, {kneeling = false} = {}) {
             this.clear();
             const start = this.startPose();
             this.height = pose ? this.supportHeight(pose.x,pose.z) : 0;
             this.verticalSpeed = 0; this.grounded = true;
             const target = pose && this.canOccupy(pose.x, pose.z) ? pose : start;
             this.height = this.supportHeight(target.x,target.z);
-            this.camera.position.set(target.x, this.map.playerStart.y + this.height, target.z);
+            this.standProgress = kneeling ? 0 : 1;
+            this.camera.position.set(target.x, (kneeling ? .48 : this.map.playerStart.y) + this.height, target.z);
             this.yaw = Number.isFinite(target.yaw) ? target.yaw : start.yaw;
             this.pitch = Number.isFinite(target.pitch) ? Math.max(-1.15, Math.min(1.15, target.pitch)) : 0;
             this.applyLook();

@@ -275,7 +275,7 @@
             if(this.phase!=='fall')return;
             const h=this.house;
             this.phase='quiet';this.root.visible=false;
-            h.controls.teleport(this.returnPose);
+            h.controls.teleport(this.returnPose,{kneeling:!h.reducedMotion?.matches});
             this.returnPose=null;
             h.onWatchEvent?.('caught',0);
         }
