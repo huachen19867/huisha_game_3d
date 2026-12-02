@@ -32,7 +32,7 @@ export function household(context,item) {
             [copyText('chapter-ui.household.8'),()=>{s.wardrobeOpen=true;
                 const pose=scene.controls.snapshot();
                 if(!scene.controls.canOccupy(pose.x,pose.z)) scene.controls.teleport({...pose,x:-11.27});
-                redraw();audio.latch();close();}],back]);
+                story.save();scene.syncState();audio.latch();close();}],back]);
     } else if(['wedding_chest','cardigan_bed','wedding_photo'].includes(item.id)) {
         const find=id=>scene.map.interactables.find(entry=>entry.id===id);
         const move=place=>{s.cardiganPlace=place;redraw();audio.paper();};

@@ -87,7 +87,7 @@
         h.label('wedding-date',copyText('westroom.wedding-date'),[.76,.088],[-9.35,1.235,-20.907],[0,0,0],'wedding_photo');
         h.wardrobe = new THREE.Group(); h.wardrobe.position.set(-12.14,0,-18);h.scene.add(h.wardrobe);
         h.wardrobeSite=world.interactables.find(item=>item.id==='wardrobe');
-        for(const z of [-18.65,-17.35]) box('wardrobe-track',[.5,.026,2.35],[-12.11,.013,z+.82],m.stone);
+        for(const x of [-12.37,-11.92]) box('wardrobe-track',[.055,.026,3.92],[x,.013,-17.005],m.darkWood);
         const chest=new THREE.Group();chest.position.set(-7.92,0,-15.42);h.scene.add(chest);
         const plank=(name,size,pos,mat=m.wood)=>box(name,size,pos,mat,'wedding_chest',chest);
         plank('chest-bottom',[1.13,.09,.64],[0,.055,0]);

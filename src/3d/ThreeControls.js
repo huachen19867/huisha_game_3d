@@ -185,6 +185,7 @@
         canOccupy(x, z) {
             const radius = this.playerRadius;
             const space = this.story.state.memory || 'house';
+            if (space === 'house' && this.slidingWardrobe && this.overlaps(this.slidingWardrobe,x,z)) return false;
             const inside = this.fitsFloor(x,z,space,radius);
             return inside && !this.blocksDoor(x, z) && !this.map.obstacles.some(rect => {
                 if ((rect.space || 'house') !== space) return false;

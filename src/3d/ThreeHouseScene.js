@@ -664,7 +664,23 @@
             this.wiperInk.opacity = s.records.includes('glass_impression') ? 0.49 : 0.90;
             this.documents?.syncTear();
             game.syncStoreys(this,s,this.storeysReady && !immediate ? delta : undefined);this.storeysReady=true;
-            this.wardrobe.position.z = s.wardrobeOpen ? -16.01 : -18;
+            if (immediate || !s.wardrobeOpen || this.reducedMotion?.matches) {
+                this.wardrobeProgress = Number(!!s.wardrobeOpen);
+            } else {
+                this.wardrobeProgress = Math.min(1, (this.wardrobeProgress ?? 0) + delta / 1.65);
+            }
+            const t = this.wardrobeProgress;
+            this.wardrobe.position.z = -18 + 1.99 * t*t*(3-2*t);
+            if (this.controls) {
+                // The parked cabinet reserves the destination. Keep the moving rear edge solid too.
+                if (s.wardrobeOpen && t < 1) {
+                    const rear = this.controls.slidingWardrobe ??= {...this.map.obstacles.find(o => o.id === 'closed-wardrobe')};
+                    rear.zMin = this.wardrobe.position.z - 1.02;
+                    rear.zMax = this.wardrobe.position.z + 1.02;
+                } else {
+                    this.controls.slidingWardrobe = null;
+                }
+            }
             this.wardrobeSite.position.z = this.wardrobe.position.z;
             this.westLid.rotation.x = s.chestOpen ? 1.36 : 0;
             this.chestKey.visible=s.chestOpen && !s.gear.includes('cellarKey');

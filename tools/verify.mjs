@@ -627,7 +627,13 @@ assert.ok(!yardPoints.some(point => point.z < -28), 'the courtyard gate stays sh
 assert.equal(story.depart('leave'), false, 'unlocking the first door is not the final ending');
 story.enterCourtyard();
 assert.ok(!yardPoints.some(p=>p.x<-13 && p.z<-14),'hidden workshop is sealed');
-story.state.wardrobeOpen=true; house.syncState(true); house.scene.updateMatrixWorld(true);
+story.state.wardrobeOpen=true; house.syncState(false,0.8);
+assert.ok(house.wardrobe.position.z > -18 && house.wardrobe.position.z < -17);
+assert.equal(house.wardrobeSite.position.z,house.wardrobe.position.z);
+assert.equal(controls.canOccupy(-12.16,-17.95),false);
+house.syncState(false,1);
+assert.equal(controls.canOccupy(-12.16,-17.95),true);
+house.syncState(true); house.scene.updateMatrixWorld(true);
 const workshopPoints=flood();
 for(const item of game.WORLD_MAP.interactables.filter(i=>i.requiresState==='wardrobeOpen')) verifyReachable(item,workshopPoints);
 verifyReachable(game.WORLD_MAP.interactables.find(item=>item.id==='attic_winch'),workshopPoints);
