@@ -53,7 +53,9 @@
                     ctx.fillText(line,52,323+i*88,664);
                 });
                 const noted=this.house.story.state.phoneViews.includes(this.page);
-                button('read',copyText(noted?'phone.readAgain':'index.phone-read'),36,902,696,132);
+                const recording=this.page==='recording';
+                if(recording)button('play',copyText(this.playing?'phone.pause':'phone.play'),36,902,292,132);
+                button('read',copyText(noted?'phone.readAgain':'index.phone-read'),recording?346:36,902,recording?386:696,132);
                 button('calls',game.PHONE_PAGES.calls.title,36,1060,340,130,this.page==='calls');
                 button('recording',copyText('phone.draw.4'),392,1060,340,130,this.page==='recording');
             }

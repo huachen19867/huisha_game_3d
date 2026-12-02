@@ -40,6 +40,7 @@ const preferences = new game.ThreePreferences();
 const settings = new game.ThreeSettings({ preferences, onChange: applyPreferences });
 const reader = $('reader');
 const audio = new game.ThreeAudio();
+const recording=$('bridge-recording');
 const assetErrors = new Set();
 const evidenceJournal = new game.ThreeEvidenceJournal({ story, knownRecords, appendRecordAction(detail,record){
     const label={uniform_collar:'uniform.turnCollar',glass_impression:'mask.openSample',mask_photo:'mask.openPhoto',well_scrap:'well.scrap.review',scrap_binding:'well.scrap.review',scrap_and_mask:'well.scrap.review'}[record.id];
@@ -89,6 +90,8 @@ function save() {
 }
 function applyPreferences() {
     if (scene?.renderer) scene.renderer.toneMappingExposure = preferences.values.brightness;
+    recording.volume=.65*preferences.values.volume;
+    recording.muted=preferences.values.muted;
     audio.setVolume(preferences.values.volume);
     audio.setMix(preferences.values.musicMix,preferences.values.rainMix);
     audio.setMuted(preferences.values.muted, mode === 'game' && !document.hidden);
@@ -114,6 +117,7 @@ function resumeWorld() {
     restoreMouse = false;
 }
 function open(title, text, actions = [], eyebrow = copyText('main.open')) {
+    if(!recording.paused)recording.pause();
     listeningSite=null;
     $('arrival-controls').hidden=true;
     if (!reader.open) {
@@ -501,6 +505,7 @@ function documentInspect(id) {
 function updatePhone() {
     const page = scene.phone.page;
     document.querySelectorAll('[data-phone-page]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.phonePage === page)));
+    $('phone-play').hidden=page!=='recording';
     $('phone-read').disabled = !Object.hasOwn(game.PHONE_PAGES, page);
     $('phone-status').textContent = page === 'home' ? copyText('main.updatephone')
         : copyText('main.updatephone.2', game.PHONE_PAGES[page].title, story.state.phoneViews.includes(page) ? copyText('main.updatephone.3') : copyText('main.updatephone.4'));
@@ -516,6 +521,7 @@ function phone() {
 }
 function phonePage(page) {
     if (reader.open || scene.inspectionKind !== 'phone' || !scene.phone.selectPage(page)) return;
+    if(page!=='recording')resetRecording();
     updatePhone();
 }
 function updatePortrait(message) {
@@ -557,6 +563,7 @@ function showLockPhoto(visible) {
 }
 function leaveInspection(restoreFocus = true) {
     if (!scene?.inspectionReturn) return;
+    if(scene.inspectionKind==='phone')resetRecording();
     if (scene.inspectionKind === 'lock') showLockPhoto(false);
     $('well-seat').hidden=true;
     reader.classList.remove('scene-caption');
@@ -1481,6 +1488,26 @@ $('portrait-read').addEventListener('click', () => {
 document.querySelectorAll('[data-phone-page]').forEach(button => button.addEventListener('click', () => phonePage(button.dataset.phonePage)));
 $('phone-leave').addEventListener('click', () => leaveInspection());
 $('phone-records').addEventListener('click', () => journal(true));
+function resetRecording(){
+    if(!recording.paused)recording.pause();
+    if(recording.currentTime)recording.currentTime=0;
+}
+function toggleRecording(){
+    if(reader.open || scene.inspectionKind!=='phone' || scene.phone.page!=='recording')return;
+    if(!recording.paused){recording.pause();return;}
+    recording.play().catch(error=>{
+        if(error.name!=='AbortError' && scene.inspectionKind==='phone' && scene.phone.page==='recording')
+            $('phone-status').textContent=copyText('phone.unavailable');
+    });
+}
+function recordingState(){
+    const playing=!recording.paused && !recording.ended;
+    $('phone-play').textContent=copyText(playing?'phone.pause':'phone.play');
+    scene.phone.playing=playing;
+    if(scene.inspectionKind==='phone')scene.phone.draw();
+}
+$('phone-play').addEventListener('click',toggleRecording);
+for(const event of ['play','pause','ended'])recording.addEventListener(event,recordingState);
 function readPhonePage(){
     if (reader.open || scene.inspectionKind !== 'phone' || !story.readPhonePage(scene.phone.page)) return;
     audio.paper(); save(); scene.phone.draw(); updatePhone(); $('phone-reading').querySelector('details').open = true;
@@ -1559,8 +1586,9 @@ document.querySelectorAll('[data-move]').forEach(button => {
 });
 $('touch-jump').addEventListener('click', () => scene.controls.jump());
 window.addEventListener('blur', () => { touches.clear(); updateTouch(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) { listeningSite=null;touches.clear(); updateTouch(); save(); audio.pause(); } else if (mode === 'game' || mode === 'drive') audio.start(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if(!recording.paused)recording.pause(); listeningSite=null;touches.clear(); updateTouch(); save(); audio.pause(); } else if (mode === 'game' || mode === 'drive') audio.start(); });
 window.addEventListener('pagehide', event => {
+    if(!recording.paused)recording.pause();
     save();
     if (event.persisted) { audio.pause(); return; }
     clearInterval(saveTimer); audio.dispose(); scene?.dispose();
@@ -1739,7 +1767,8 @@ try {
         }
         if (scene.inspectionKind === 'phone') {
             const action=scene.phone.pick(event.clientX,event.clientY);
-            if(action==='read')readPhonePage();
+            if(action==='play')toggleRecording();
+            else if(action==='read')readPhonePage();
             else if(action)phonePage(action);
         } else if (scene.inspectionKind === 'water') {
             const action = scene.courtyard.pick(event.clientX, event.clientY); if (action) waterAction(action); else leaveInspection();

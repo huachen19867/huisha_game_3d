@@ -5224,6 +5224,18 @@ E / 点击 · 〔1〕〔2〕
 
 打开一页，查看日期与原文。
 
+`phone.play`
+
+播放录音
+
+`phone.pause`
+
+暂停录音
+
+`phone.unavailable`
+
+录音没能播放，可以阅读原文。
+
 `phone.readAgain`
 
 重读这一页
