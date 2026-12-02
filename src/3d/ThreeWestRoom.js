@@ -141,7 +141,19 @@
         h.label('chest-lock',copyText('westroom.chest-lock'),[.19,.17],[-7.92,.55,-15.76],[0,Math.PI,0],'wedding_chest');
         box('repair-table',[.86,.12,2.9],[-17,.91,-18.65],m.wood);
         for(const z of [-19.86,-17.4]) box('bench-legs',[.76,.87,.12],[-17,.43,z],m.darkWood);
-        h.spareWeight=h.cylinder('brass-counterweight',.096,.15,.22,[-16.74,1.09,-19.47],m.brass,'brass_weight');
+        const rag=new THREE.PlaneGeometry(.42,.47,18,18);rag.rotateX(-Math.PI/2);
+        const threads=rag.attributes.position;
+        for(let i=0;i<threads.count;i++){
+            const x=threads.getX(i),z=threads.getZ(i);
+            threads.setY(i,.009*Math.cos(x*44+z*10)+.014*Math.sin(z*36)*Math.abs(x)*4);
+        }
+        rag.computeVertexNormals();
+        h.mesh('scale-repair-rag',rag,m.denim||m.cloth,[-16.8,.99,-19.47],'brass_weight');
+        const tarnished=m.brass.clone();tarnished.color.setHex(0x765735);tarnished.roughness=.77;
+        h.spareWeight=h.cylinder('brass-counterweight',.096,.15,.22,[-16.8,1.12,-19.47],tarnished,'brass_weight');
+        h.cylinder('weight-fitting-peg',.042,.04,.035,[0,-.1275,0],tarnished,'brass_weight',h.spareWeight);
+        h.label('weight-base-stamp',copyText('scale.weightStamp'),[.102,.046],[0,-.111,.083],
+            [Math.PI/2,0,-Math.PI/2],'brass_weight',h.spareWeight,null,'#392c1b');
         h.matchTin=box('match-tin',[.23,.08,.13],[-16.7,1.04,-17.58],m.brass,'matchbox');
         for(const [x,z] of [[-9,-18],[-15.8,-18.8]]){
             box('ceiling-bulb',[.12,.18,.12],[x,2.76,z],m.paper);

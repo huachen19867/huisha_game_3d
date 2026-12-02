@@ -1171,11 +1171,11 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 `westroom.brass_weight`
 
-拆开的旧台秤
+工作台上的铜砣
 
 `westroom.brass_weight.2`
 
-父亲把坏秤拆了一半。布包里有一枚磨亮的铜砣，底面打着「灶间」两个冲印字。
+工作台边摊着块旧布，上面搁了个铜砣。下沿磨得发亮。
 
 `westroom.matchbox`
 
@@ -4272,6 +4272,18 @@ E / 点击　〔1〕
 `story.headline.14`
 
 看看井边晃动的提绳
+
+`scale.weightStamp`
+
+灶间
+
+`scale.turnWeight`
+
+翻过来看底面
+
+`scale.weightUnderside`
+
+底下凸出来一截圆榫，旁边打着两个小字：「灶间」。
 
 `scale.returnWeight`
 

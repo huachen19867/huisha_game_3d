@@ -382,7 +382,10 @@ try {
     ui.click('继续探索'); ui.scene.moveDoor(1); assert.ok(ui.scene.door.rotation.y > 0);
     ui.$('map').click(); assert.match(ui.document.querySelector('[data-map-area-notes="corridor"]').textContent, /已解开/);
     assert.equal(ui.document.querySelector('[data-map-area="path"]'), null, 'unlocking alone does not draw a room that has not been entered'); ui.click('继续探索');
-    ui.inspect('wardrobe'); ui.click('沿滑轨推向床尾'); ui.inspect('brass_weight'); ui.click('拿走铜秤砣');
+    ui.inspect('wardrobe'); ui.click('沿滑轨推向床尾'); ui.inspect('brass_weight');ui.click('翻过来看底面');
+    assert.equal(ui.scene.inspectionKind,'benchWeight');assert.match(ui.$('reader-body').textContent,/圆榫/);
+    ui.key('KeyE');assert.equal(ui.scene.spareWeight.rotation.z,0);assert.ok(!ui.scene.story.carried().includes('weight'));
+    ui.inspect('brass_weight'); ui.click('拿走铜秤砣');
     ui.inspect('altar');ui.click('借供烛点香');ui.key('KeyE');
     assert.deepEqual([...ui.scene.story.state.offerings], ['incense']);
     ui.inspect('matchbox');ui.click('拿走火柴盒');

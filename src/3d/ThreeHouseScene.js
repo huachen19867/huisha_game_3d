@@ -168,8 +168,10 @@
             canvas.width = 768; canvas.height = Math.max(96,Math.min(1024,Math.round(768/aspect)));
             const height=canvas.height, inset=Math.max(5,Math.min(20,height*.05));
             const ctx = canvas.getContext('2d');
-            ctx.fillStyle = background; ctx.fillRect(0, 0, 768, height);
-            ctx.strokeStyle = color; ctx.lineWidth = Math.max(2,inset*.2); ctx.strokeRect(inset,inset,768-2*inset,height-2*inset);
+            if(background!==null){
+                ctx.fillStyle = background; ctx.fillRect(0, 0, 768, height);
+                ctx.strokeStyle = color; ctx.lineWidth = Math.max(2,inset*.2); ctx.strokeRect(inset,inset,768-2*inset,height-2*inset);
+            }
             const lines = text.split('\n');
             const fontSize = Math.floor(Math.min(height*.7/lines.length, 670/Math.max(1,...lines.map(line=>line.length))));
             ctx.fillStyle = color; ctx.font = `bold ${fontSize}px "KaiTi", "SimSun", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -177,7 +179,7 @@
             const texture = new THREE.CanvasTexture(canvas);
             texture.colorSpace = THREE.SRGBColorSpace;
             this.textures.push(texture);
-            const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide });
+            const material = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide,transparent:background===null });
             this.labelCache.set(key, material);
             return material;
         }
@@ -782,6 +784,11 @@
             this.frameInspection();
         }
         frameInspection() {
+            if(this.inspectionKind==='benchWeight'){
+                const p=this.spareWeight.position;
+                this.camera.position.set(p.x+.70,1.56,p.z+.12);
+                this.camera.lookAt(p.x,1.18,p.z);this.camera.fov=43;this.camera.updateProjectionMatrix();return;
+            }
             if(this.inspectionKind==='tareSeat'){
                 const seat=this.courtyard.tareWeight.getWorldPosition(new THREE.Vector3());
                 this.camera.position.copy(seat).add(new THREE.Vector3(.20,.40,.78));
@@ -839,6 +846,9 @@
                 this.scene.background=this.nightSky || this.morning.background;
                 if(this.morning.fog)this.scene.fog.color.copy(this.morning.fog);
                 this.morning=null;
+            }
+            if(this.inspectionKind==='benchWeight'){
+                this.spareWeight.position.y=1.12;this.spareWeight.rotation.z=0;
             }
             this.lookingAtBridge=false;
             if (this.inspectionKind === 'portrait') this.portrait.end();

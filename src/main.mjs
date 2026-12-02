@@ -1119,6 +1119,19 @@ function inspect(item) {
     item = presentRecord(item);
     ['lock', 'water_station'].includes(item.id) ? audio.knock() : audio.paper();
     if (['car_envelope','clerk','duty_book','key_board','front_gate'].includes(item.id) && inspectVillage(item)) return;
+    if(item.id==='brass_weight' && !story.state.gear.includes('weight')){
+        scene.beginSceneView('benchWeight');reader.classList.add('scene-caption');
+        const take=[copyText('chapter-ui.household.52',equipment.weight[0]),()=>{
+            if(story.takeGear('weight'))audio.latch();
+            close();
+        }];
+        const leave=[copyText('chapter-ui.household'),close];
+        open(item.title,item.text,[[copyText('scale.turnWeight'),()=>{
+            scene.spareWeight.position.y=1.28;scene.spareWeight.rotation.z=2;
+            open(item.title,copyText('scale.weightUnderside'),[take,leave]);
+        }],take,leave]);
+        return;
+    }
     if (household({story,scene,open,close,audio,inspectUniform,readRecord,startListening,supperChoices},item)) return;
     if(item.id==='well_grip' || item.id==='yard_well' || item.id==='well_seat'){
         if(scene.watch?.phase==='chase'){
