@@ -243,6 +243,19 @@ house.createArchitecture(); house.createProps(); await house.loadModels();
     rig.controls.clear=()=>{};
     rig.controls.canOccupy=(x,z)=>!rig.map.obstacles.some(o=>o.id==='well' && x>=o.xMin-.15 && x<=o.xMax+.15 && z>=o.zMin-.15 && z<=o.zMax+.15);
     const well=new game.ThreeWellChase(rig);
+    for(const backwards of [false,true]){
+        const length=backwards?.42:.56,sign=backwards?-1:1;
+        well.walkSteps=2;well.root.rotation.y=0;
+        well.advanceFeet(length*.18,backwards);
+        const planted=well.feet[0].getWorldPosition(new THREE.Vector3());
+        well.root.position.z+=sign*.12;well.advanceFeet(.12,backwards);
+        assert.ok(well.feet[0].getWorldPosition(new THREE.Vector3()).distanceTo(planted)<1e-6);
+        assert.ok(well.feet[1].position.y>well.feet[0].position.y);
+        const count=cues.length;
+        well.advanceFeet(length*(3.001-well.walkSteps),backwards);
+        assert.deepEqual(cues.slice(count),[backwards?'returnStep':'step']);
+        assert.equal(well.feet[1].position.y,.38);
+    }
     camera.position.set(-2.9,1.6,-20.65);well.update(.05);
     assert.equal(well.root.visible,false);
     well.begin();

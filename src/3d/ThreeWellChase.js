@@ -164,10 +164,10 @@
             // The lifted hem exposes the shoes over the coping, then drops after the second foot.
             this.coat.scale.y=climb?1-.15*crest*(1-smooth(t,7.96,8.19)):1;
             this.coat.position.y=1.24*(1-this.coat.scale.y);
-            this.feet.forEach((leg,i)=>{
-                const trailing=climb && i===1?smooth(t,6.36,7.12)*(1-smooth(t,7.76,7.96)):0;
+            if(climb)this.feet.forEach((leg,i)=>{
+                const trailing=i===1?smooth(t,6.36,7.12)*(1-smooth(t,7.76,7.96)):0;
                 leg.position.y=.38+.16*trailing;
-                leg.rotation.x=climb?.64*(crest-land)+.42*trailing:.14*Math.sin(t*6+i*Math.PI);
+                leg.position.z=0;leg.rotation.x=.64*(crest-land)+.42*trailing;
             });
             this.head.rotation.z=climb?-.035+.05*smooth(t,4.9,5.7):.018;
             this.head.rotation.x=climb?.53-.55*smooth(t,4.20,4.76):.035;
@@ -263,7 +263,7 @@
             const h=this.house;
             this.root.visible=true;
             this.pose(8.2,true);
-            this.phase='chase';this.time=0;this.footTravel=.35;this.plan=0;this.route=[];
+            this.phase='chase';this.time=0;this.walkSteps=0;this.plan=0;this.route=[];
             this.trail=[this.root.position.clone()];
             h.controls.teleport(this.escapePose);
             this.returnPose=null;h.onWatchEvent?.('run',0);
@@ -315,17 +315,29 @@
             if(index<0)this.trail.push(p.clone());
             else this.trail.length=index+1;
         }
-        soundFootfall(distance,retreating){
-            this.footTravel+=distance;
-            const stride=retreating?.72:.86;
-            if(this.footTravel<stride)return;
-            this.footTravel%=stride;
+        advanceFeet(distance,retreating){
+            const stride=retreating?.42:.56;
+            const previous=Math.floor(this.walkSteps);
+            this.walkSteps+=distance/stride;
+            const weight=Math.min(1,this.walkSteps),direction=retreating?-1:1;
+            this.feet.forEach((leg,i)=>{
+                const cycle=(this.walkSteps+i)%2;
+                const swing=cycle>=1;
+                const t=swing?cycle-1:cycle;
+                // The support shoe travels backwards by exactly the body's forward displacement.
+                const reach=swing?smooth(t,0,1)-.5:.5-t;
+                leg.position.z=direction*stride*reach*weight;
+                leg.position.y=.38+(swing?.10*Math.sin(Math.PI*t)*weight:0);
+                leg.rotation.x=swing?direction*.22*Math.sin(2*Math.PI*t)*weight:0;
+            });
+            const landed=Math.floor(this.walkSteps);
+            if(landed===previous)return;
             const camera=this.house.camera,p=this.root.position;
             const dx=p.x-camera.position.x,dz=p.z-camera.position.z;
             const range=Math.hypot(dx,dz),right=camera.matrixWorld.elements;
             const pan=(dx*right[0]+dz*right[2])/Math.max(1,range);
             const volume=(retreating?.38:.68)/(1+.10*range);
-            this.house.onWatchEvent?.(retreating?'returnStep':'step',pan,volume);
+            this.house.onWatchEvent?.(retreating?'returnStep':'step',pan,volume,landed%2);
         }
         canCallFromDoorway(){
             if(this.house.inspectionKind!=='wellSeat' || this.doorwayCall)return false;
@@ -371,13 +383,20 @@
                 return;
             }
             this.time+=dt;
-            if(this.time<.8)return;
+            if(this.time<.8){
+                const settle=Math.min(1,dt*12);
+                for(const foot of this.feet){
+                    foot.position.y=T.MathUtils.lerp(foot.position.y,.38,settle);
+                    foot.position.z*=1-settle;foot.rotation.x*=1-settle;
+                }
+                return;
+            }
             const target=this.trail.at(-1),p=root.position;
             const dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);
             if(d>.001){
                 const fraction=Math.min(1,1.75*dt/d);
                 p.x+=dx*fraction;p.z+=dz*fraction;
-                this.soundFootfall(d*fraction,true);
+                this.advanceFeet(d*fraction,true);
                 const yaw=Math.atan2(-dx,-dz);
                 const turn=T.MathUtils.euclideanModulo(yaw-root.rotation.y+Math.PI,2*Math.PI)-Math.PI;
                 root.rotation.y+=turn*Math.min(1,dt*5);
@@ -424,7 +443,7 @@
             if(this.phase!=='chase')return;
             const exit=inKitchen(p)?'kitchen':p.x< -6.12?'west':p.z> -14.25?'hall':s.waterSolved && p.z< -27.65?'road':null;
             if(exit){
-                this.phase='retreat';this.time=0;this.footTravel=0;
+                this.phase='retreat';this.time=0;this.walkSteps=0;
                 this.escapeArea=exit;s.firstWellExit??=exit;s.wellEscaped=true;
                 h.story.save(h.controls.snapshot());
                 h.onWatchEvent?.('safe',0);return;
@@ -441,7 +460,7 @@
             const dx=target.x-pos.x,dz=target.z-pos.z,d=Math.hypot(dx,dz),stride=Math.min(d,dt*speed);
             if(d>.001){
                 const x=pos.x+dx/d*stride,z=pos.z+dz/d*stride;
-                if(h.controls.canOccupy(x,z)){pos.x=x;pos.z=z;this.soundFootfall(stride,false);}
+                if(h.controls.canOccupy(x,z)){pos.x=x;pos.z=z;this.advanceFeet(stride,false);}
                 const turn=T.MathUtils.euclideanModulo(Math.atan2(dx,dz)-this.root.rotation.y+Math.PI,2*Math.PI)-Math.PI;
                 this.root.rotation.y+=turn*(1-Math.exp(-dt*8));
             }
@@ -449,7 +468,7 @@
             const glance=T.MathUtils.euclideanModulo(bearing-this.root.rotation.y+Math.PI,2*Math.PI)-Math.PI;
             this.head.rotation.y=T.MathUtils.clamp(glance,-.50,.50)*smooth(this.time,.60,1.05);
             if(d<=stride+.012){this.markCorner();this.route.shift();}
-            pos.y=.009*Math.sin(this.time*6)**2;
+            pos.y=0;
             if(this.time>=1.9 && Math.hypot(pos.x-p.x,pos.z-p.z)<.56){
                 this.stumble();
             }

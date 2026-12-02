@@ -1557,7 +1557,7 @@ try {
             if(!story.state.records.includes(id))story.record(id);
             showToast(copyText(atBasin?'hall.basin':'hall.heard'));updateStatus();
         },
-        onWatchEvent: (kind, pan, volume) => {
+        onWatchEvent: (kind, pan, volume, foot) => {
             const panel = $('yard-watch');
             if(kind==='glance'){
                 if(scene.inspectionKind==='wellSeat' && !reader.open && $('well-seat-remember').getAttribute('aria-expanded')!=='true'){
@@ -1587,7 +1587,7 @@ try {
                 return;
             }
             if(kind==='step' || kind==='returnStep'){
-                if(!audio.sample('impactWood_light_000',volume,pan))
+                if(!audio.sample(foot?'footstep_concrete_001':'footstep_concrete_002',volume,pan))
                     audio.watchStep(pan,kind==='step',volume);
                 return;
             }
