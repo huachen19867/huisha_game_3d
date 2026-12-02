@@ -431,7 +431,11 @@
             if(s.waterSolved && s.coffinOpen && !s.photoFiled) return s.records.includes('bend_photo')?copyText('story.headline.10'):copyText('story.headline.11');
             if(s.waterSolved) return s.coffinOpen ? copyText('story.headline.12') : copyText('story.headline.13');
             if(area==='yard' && !s.records.includes('yard_well')) return copyText('story.headline.14');
-            if(s.courtyard) return !s.calibrated ? copyText('story.headline.15') : copyText('story.headline.16');
+            if(s.courtyard && !s.calibrated){
+                if(s.gear.includes('weight'))return copyText('scale.returnWeight');
+                return copyText(s.records.includes('water_station') || s.records.includes('kitchen_note')?'story.headline.15':'scale.inspectTable');
+            }
+            if(s.courtyard)return copyText('story.headline.16');
             const hall = this.firstHallObjective();
             if (hall) return hall;
             if (!s.opened && s.lamp === 'altar' && s.records.includes('corridor_drip')) return copyText('story.headline.18');
@@ -459,7 +463,10 @@
             if (this.state.waterSolved && this.state.records.includes('bus_notice')) return copyText('story.objective.13');
             if (this.state.waterSolved) return this.state.familyLetterTaken || this.state.records.some(id=>id==='medicine_letter'||id==='family_stub')
                 ? copyText('story.objective.14') : copyText('story.objective.15');
-            if(this.state.courtyard && !this.state.calibrated) return this.state.gear.includes('weight') ? copyText('story.objective.16') : copyText('story.objective.17');
+            if(this.state.courtyard && !this.state.calibrated){
+                if(this.state.gear.includes('weight'))return copyText('story.objective.16');
+                return copyText(this.state.records.includes('water_station') || this.state.records.includes('kitchen_note')?'story.objective.17':'story.objective.19');
+            }
             if (this.state.courtyard) return this.state.crossedYard ? copyText('story.objective.18') : copyText('story.objective.19');
             if (this.state.ending || this.state.opened) return copyText('story.objective.20');
             if (this.state.lamp === 'out') return copyText('story.objective.21');

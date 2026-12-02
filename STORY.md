@@ -4273,6 +4273,14 @@ E / 点击　〔1〕
 
 看看井边晃动的提绳
 
+`scale.returnWeight`
+
+把铜砣装回灶间的秤上
+
+`scale.inspectTable`
+
+去亮着门灯的灶间看看
+
 `story.headline.15`
 
 找回灶间的秤砣
@@ -4379,7 +4387,7 @@ E / 点击　〔1〕
 
 `story.objective.17`
 
-雨庭西侧是父母的卧房。衣柜脚下有滑轨，柜后是修秤的地方。
+去雨庭西边看看。爸以前在西厢修东西。
 
 `story.objective.18`
 

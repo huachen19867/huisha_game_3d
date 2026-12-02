@@ -405,6 +405,12 @@
             h.label('sink-sign', copyText('courtyard.sink-sign'), [0.38, 0.2], [6.8, 0.4, -22.02], [0, 0, 0], 'water_station');
             this.scale = new THREE.Group(); this.scale.position.set(9.4, 1.02, -22.5); h.scene.add(this.scale);
             h.cylinder('scale-base', 0.27, 0.32, 0.08, [0, 0, 0], m.brass, 'water_station', this.scale);
+            // The low left arm carries the removable tare weight in front of the dial.
+            h.box('scale-tare-arm',[.36,.045,.11],[-.29,-.016,.10],m.brass,'water_station',this.scale);
+            const seatProfile=[[.124,-.015],[.153,.022],[.15,.032],[.053,.032],[.047,.026],[.047,.003],[0,.003]];
+            const socket=new THREE.LatheGeometry(seatProfile.map(([r,y])=>new THREE.Vector2(r,y)),40);
+            h.mesh('scale-tare-seat',socket,m.brass,[-.47,0,.16],'water_station',this.scale);
+            this.tareWeight=h.cylinder('installed-brass-counterweight',.096,.15,.22,[-.47,.142,.16],m.brass,'water_station',this.scale);
             this.pan = h.cylinder('scale-pan', 0.31, 0.25, 0.06, [0, 0.16, 0], m.brass, 'water_station', this.scale);
             h.box('calibration-plate',[.39,.13,.023],[9.45,.899,-22.218],m.brass,'kitchen_note');
             h.label('scale-inscription',copyText('courtyard.scale-inscription'),[.32,.105],[9.45,.899,-22.204],[0,0,0],'kitchen_note',undefined,'#4d4839','#e4d4af');
@@ -461,7 +467,7 @@
             const amount = trial ? trial.amount : s.buckets[1], weight = amount * load;
             const panY = 0.16 - 0.015 * weight;
             this.pan.position.y = panY;
-            this.needle.rotation.z = (4 - weight) * 0.26;
+            this.needle.rotation.z = s.calibrated?(4-weight)*.26:1.30;
             this.buckets.forEach((bucket, i) => {
                 const moving = i === (trial?.bucket ?? 1);
                 const travel = moving ? load : 0;
@@ -515,6 +521,7 @@
             this.syncWell(immediate,delta);
             this.kitchen.sync(immediate,delta);
             const s = this.house.story.state;
+            this.tareWeight.visible=s.calibrated;
             this.busLights.visible = s.busCalled;
             this.signalBoard.rotation.y = s.busCalled ? -.64 : Math.PI / 2;
             this.syncPacket(s);
@@ -551,6 +558,7 @@
                 level.position.y = 0.035 + level.scale.y / 2; level.visible = s.buckets[i] > 0;
             });
             this.drawer.position.z += ((s.waterSolved ? -21.57 : -22.23) - this.drawer.position.z) * step;
+            this.tareWeight.visible=s.calibrated;
             this.busLights.visible = s.busCalled;
             this.signalBoard.rotation.y = s.busCalled ? -.64 : Math.PI / 2;
             this.syncPacket(s);

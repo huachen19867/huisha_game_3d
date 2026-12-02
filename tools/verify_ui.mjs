@@ -461,7 +461,10 @@ try {
     assert.match(ui.$('reader-body').textContent,/挂水/);ui.click('告辞');
     ui.key('KeyB');ui.click('旧校服');ui.click('摸一摸右边内袋');assert.ok(ui.document.querySelector('img[src$="bridge-bicycle.jpg"]'));
     ui.click('收好照片');assert.ok(ui.scene.story.carried().includes('roadPhoto'));
-    ui.inspect('water_station');ui.click('装上铜砣'); ui.$('water-weigh').click(); assert.equal(ui.scene.story.state.waterSolved, false);
+    ui.inspect('water_station');
+    assert.equal(ui.scene.inspectionKind,'tareSeat');assert.equal(ui.scene.courtyard.tareWeight.visible,false);
+    ui.key('KeyE');assert.equal(ui.scene.inspectionReturn,null);
+    ui.inspect('water_station');ui.click('装上铜砣');assert.equal(ui.scene.courtyard.tareWeight.visible,true); ui.$('water-weigh').click(); assert.equal(ui.scene.story.state.waterSolved, false);
     assert.equal(ui.$('water-fill').disabled, true); ui.key('KeyF'); assert.deepEqual([...ui.scene.story.state.buckets], [0, 0]);
     ui.scene.courtyard.update(0.55); assert.match(ui.$('water-status').textContent, /偏轻/);
     const trialTime = ui.scene.courtyard.weighing.time;

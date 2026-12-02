@@ -782,6 +782,12 @@
             this.frameInspection();
         }
         frameInspection() {
+            if(this.inspectionKind==='tareSeat'){
+                const seat=this.courtyard.tareWeight.getWorldPosition(new THREE.Vector3());
+                this.camera.position.copy(seat).add(new THREE.Vector3(.20,.40,.78));
+                this.camera.lookAt(seat.x+.12,seat.y-.10,seat.z);
+                this.camera.fov=48;this.camera.updateProjectionMatrix();return;
+            }
             if (this.inspectionKind === 'gateChalk') {
                 const mark = this.gateChalk.getWorldPosition(new THREE.Vector3());
                 this.camera.position.copy(mark).add(new THREE.Vector3(.14, .17, .52));

@@ -1208,8 +1208,9 @@ function inspect(item) {
     if (item.id === 'water_station') {
         if(!story.state.calibrated){
             const has=story.carried().includes('weight');
+            scene.beginSceneView('tareSeat');reader.classList.add('scene-caption');
             open(copyText('main.inspect.15'),has?copyText('main.inspect.16'):copyText('main.inspect.17'),
-                has?[[copyText('main.inspect.18'),()=>{story.state.calibrated=true;story.save();audio.latch();water();}],[copyText('chapter-ui.household'),close]]:[[copyText('chapter-ui.household'),close]]);
+                has?[[copyText('main.inspect.18'),()=>{story.state.calibrated=true;story.save();audio.latch();reader.classList.remove('scene-caption');water();}],[copyText('chapter-ui.household'),close]]:[[copyText('chapter-ui.household'),close]]);
         }else water();
         return;
     }
