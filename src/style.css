@@ -58,5 +58,4 @@ body:has(#reader.scene-caption[open]) #hud{visibility:hidden}
 #well-film{position:fixed;inset:0;z-index:3;pointer-events:none;border-block:clamp(15px,5vh,56px) solid #060808}
 #skip-well{position:absolute;right:3vw;top:8px;pointer-events:auto}
 body:has(#well-film:not([hidden])) :is(#hud,#acquisitions){visibility:hidden}
-body:has(#well-film:not([hidden])) #yard-watch[data-cue=exitView]{visibility:visible}
 @media(max-width:620px){.drive-dialog #drive-caption{font-size:15px}}

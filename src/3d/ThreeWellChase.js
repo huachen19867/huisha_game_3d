@@ -209,7 +209,6 @@
             this.doorwayCall=null;
             this.escapeArea=null;
             this.escapePose=this.firstRunningPose(this.returnPose);
-            this.showingExit=false;
             this.setHemTorn(h.story.state.wellEscaped);
             if(!h.story.state.wellRopeFreed){
                 h.story.state.wellRopeFreed=true;h.story.save(this.returnPose);
@@ -234,14 +233,6 @@
         }
         frameFilm(){
             const h=this.house,t=this.time;
-            if(t>=8.22){
-                if(!this.showingExit){
-                    h.controls.teleport(this.escapePose);
-                    this.showingExit=true;
-                    h.onWatchEvent?.('exitView',0);
-                }
-                return;
-            }
             if(t>=6.62){
                 // At the lip, cut low enough to keep the hem, both shoes and the paving in frame.
                 h.camera.position.set(-2.21,.27,-19.84);
@@ -260,11 +251,11 @@
         retry(){
             if(this.phase==='quiet' && this.escapePose && !this.house.story.state.memory)this.startRun();
         }
-        startRun(){
+        startRun(headStart=0){
             const h=this.house;
             this.root.visible=true;
             this.pose(8.2,true);
-            this.phase='chase';this.time=0;this.walkSteps=0;this.plan=0;this.route=[];
+            this.phase='chase';this.time=-headStart;this.walkSteps=0;this.plan=0;this.route=[];
             this.trail=[this.root.position.clone()];
             h.controls.teleport(this.escapePose);
             this.returnPose=null;h.onWatchEvent?.('run',0);
@@ -428,8 +419,8 @@
                 for(const beat of [1.74,2.47])if(previous<beat && this.time>=beat)h.onWatchEvent?.('crease',0);
                 if(previous<7.76 && this.time>=7.76)h.onWatchEvent?.('firstFoot',0);
                 if(previous<7.96 && this.time>=7.96)h.onWatchEvent?.('land',0);
-                this.pose(this.time,true);this.frameFilm();
-                if(this.time>=9.18)this.release();
+                if(this.time>=8.22)this.startRun(.96);
+                else {this.pose(this.time,true);this.frameFilm();}
                 return;
             }
             if(!s.opened || s.memory)return;
@@ -449,7 +440,9 @@
                 h.story.save(h.controls.snapshot());
                 h.onWatchEvent?.('safe',0);return;
             }
-            this.time+=dt;this.pose(this.time,false);
+            this.time+=dt;
+            if(this.time<0)return;
+            this.pose(this.time,false);
             if(this.time<.6)return;
             this.plan-=dt;
             if(this.plan<=0){

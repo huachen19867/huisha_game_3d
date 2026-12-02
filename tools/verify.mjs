@@ -274,11 +274,12 @@ house.createArchitecture(); house.createProps(); await house.loadModels();
     for(let d=0;d<.65;d+=.1)
         assert.ok(rig.controls.canOccupy(west.x+Math.sin(west.yaw)*d,west.z+Math.cos(west.yaw)*d),'first steps from the far side clear the well');
     for(let i=0;i<171;i++)well.update(.05);
-    assert.ok(well.showingExit && well.phase==='film');
-    assert.equal(cues.filter(c=>c==='exitView').length,1);
-    assert.ok(!cues.includes('run'));
+    assert.equal(well.phase,'chase');
+    assert.equal(cues.filter(c=>c==='run').length,1);
+    const landing=well.root.position.clone();
     assert.ok(Math.abs(camera.position.z+20.65)<.01);
     for(let i=0;i<14;i++)well.update(.05);
+    assert.deepEqual(well.root.position,landing,'the player can move before the bride takes her first step');
     assert.equal(well.phase,'chase');
     assert.ok(Math.abs(camera.position.z+20.65)<.01,'film returns to the actual well interaction position');
     for(let i=0;i<180 && well.phase==='chase';i++)well.update(.05);

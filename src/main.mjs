@@ -1628,7 +1628,7 @@ try {
                 ]);
                 return;
             }
-            if(kind==='exitView' || kind==='run' || kind==='safe'){
+            if(kind==='run' || kind==='safe'){
                 const route=scene.watch.escapePose?.exit==='west'?'well.run.west':'main.words.run';
                 const message=copyText(kind==='safe'?wellExitCopy[scene.watch.escapeArea].safe:route);
                 if(panel.textContent!==message)panel.textContent=message;
