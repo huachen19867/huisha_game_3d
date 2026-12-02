@@ -275,6 +275,8 @@ house.createArchitecture(); house.createProps(); await house.loadModels();
         assert.ok(rig.controls.canOccupy(west.x+Math.sin(west.yaw)*d,west.z+Math.cos(west.yaw)*d),'first steps from the far side clear the well');
     for(let i=0;i<171;i++)well.update(.05);
     assert.ok(well.showingExit && well.phase==='film');
+    assert.equal(cues.filter(c=>c==='exitView').length,1);
+    assert.ok(!cues.includes('run'));
     assert.ok(Math.abs(camera.position.z+20.65)<.01);
     for(let i=0;i<14;i++)well.update(.05);
     assert.equal(well.phase,'chase');

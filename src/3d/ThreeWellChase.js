@@ -238,6 +238,7 @@
                 if(!this.showingExit){
                     h.controls.teleport(this.escapePose);
                     this.showingExit=true;
+                    h.onWatchEvent?.('exitView',0);
                 }
                 return;
             }

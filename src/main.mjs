@@ -1596,6 +1596,7 @@ try {
                 return;
             }
             if(kind==='film'){
+                clearTimeout(yardMessageTimer);panel.hidden=true;
                 pauseNotices();releaseMouse();$('well-film').hidden=false;$('skip-well').focus();audio.water('pour');return;
             }
             if(kind==='crease'){audio.paper();return;}
@@ -1627,12 +1628,18 @@ try {
                 ]);
                 return;
             }
-            panel.hidden=false;
-            panel.textContent=copyText(kind==='safe'?wellExitCopy[scene.watch.escapeArea].safe:scene.watch.escapePose?.exit==='west'?'well.run.west':'main.words.run');
-            panel.dataset.cue=kind;
-            if(kind==='safe')audio.resetPosition();
-            clearTimeout(yardMessageTimer);
-            yardMessageTimer=setTimeout(()=>{panel.hidden=true;},4200);
+            if(kind==='exitView' || kind==='run' || kind==='safe'){
+                const route=scene.watch.escapePose?.exit==='west'?'well.run.west':'main.words.run';
+                const message=copyText(kind==='safe'?wellExitCopy[scene.watch.escapeArea].safe:route);
+                if(panel.textContent!==message)panel.textContent=message;
+                panel.dataset.cue=kind;
+                panel.hidden=false;
+                clearTimeout(yardMessageTimer);
+                if(kind==='safe'){
+                    audio.resetPosition();
+                    yardMessageTimer=setTimeout(()=>{panel.hidden=true;},4200);
+                }
+            }
         },
         onScaleEvent: event => {
             if (event.phase === 'ready') {
