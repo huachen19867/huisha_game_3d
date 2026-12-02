@@ -16,7 +16,10 @@
             camera.position.set(start.x, map.playerStart.y, start.z);
             const saved = story.state.position && { ...story.state.position };
             if (saved) for (const obstacle of map.obstacles) if (obstacle.pushForward) this.clearMovingObstacle(obstacle, saved);
-            if (saved) this.height = this.supportHeight(saved.x, saved.z);
+            if (saved) {
+                this.height = this.supportHeight(saved.x,saved.z);
+                if(this.blocksDoor(saved.x,saved.z))this.restoreBesideDoor(saved);
+            }
             if (saved && this.canOccupy(saved.x, saved.z)) {
                 camera.position.x = saved.x;
                 camera.position.z = saved.z;
@@ -190,6 +193,23 @@
                 if (rect.height && this.height >= rect.height) return false;
                 return this.overlaps(rect,x,z);
             });
+        }
+        restoreBesideDoor(pose) {
+            // Door targets persist across sessions. A leaf can finish swinging over the saved stance.
+            for(const door of [this.map.door,...(this.map.extraDoors || [])].filter(Boolean)){
+                if(this.story.state[door.stateField || 'opened']!==(door.openValue ?? true))continue;
+                const angle=this.getDoorAngle?.(door.id);
+                if(!Number.isFinite(angle) || !this.blocksLeaf(pose.x,pose.z,door,angle))continue;
+                const nx=Math.sin(angle),nz=Math.cos(angle);
+                const side=(pose.x-door.hingeX)*nx+(pose.z-door.hingeZ)*nz>=0?1:-1;
+                for(const sign of [side,-side]){
+                    const step=.08;
+                    for(let offset=step;offset<=this.playerRadius*2+(door.frontDepth || door.thickness)+step;offset+=step){
+                        const x=pose.x+sign*offset*nx,z=pose.z+sign*offset*nz;
+                        if(this.canOccupy(x,z)){pose.x=x;pose.z=z;return;}
+                    }
+                }
+            }
         }
         blocksDoor(x, z) {
             if (this.story.state.memory) return false;

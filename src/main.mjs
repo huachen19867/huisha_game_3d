@@ -1266,6 +1266,7 @@ function inspect(item) {
             [copyText(closed ? 'draft.slideOpen' : 'draft.slideShut'), () => {
                 story.state.draftWindowClosed = !closed;
                 audio.swingDoor(!closed);
+                if(!closed)audio.knock();
                 close();
             }], [copyText('chapter-ui.household'), close]
         ]);
@@ -1520,7 +1521,10 @@ try {
     scene = new game.ThreeHouseScene({ root: $('world'), prompt: $('prompt'), focusMarker: $('focus-marker'), story, isPaused, onInspect: inspect,
         getPreferences: () => preferences.values,
         isReading: () => reader.open || document.hidden || mode !== 'game',
-        onMechanismEvent: event => { if (event === 'door-release') audio.knock(); },
+        onMechanismEvent: event => {
+            if(event==='door-blocked')showToast(copyText('door.stepAside'));
+            if(event==='door-release' || event==='door-shut')audio.knock();
+        },
         onWellKnock:(volume,pan)=>{
             if(volume>0 && !audio.sample('impactWood_light_000',volume,pan))audio.tone(184,.11,volume*.21);
         },

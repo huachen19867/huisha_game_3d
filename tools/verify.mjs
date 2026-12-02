@@ -506,6 +506,29 @@ for (const angle of [0, Math.PI / 6, Math.PI / 4, Math.PI / 3, Math.PI / 2]) {
 assert.equal(controls.canOccupy(0, -11.5), true, 'the fully open doorway must be passable');
 {
     const previous=controls.snapshot();
+    const firstEvent=releaseEvents.length;
+    camera.position.set(0,1.6,-11.5);
+    story.toggleDoor('lock');
+    for(let i=0;i<30;i++)house.moveDoor(.05);
+    assert.ok(house.door.rotation.y>0 && house.door.rotation.y<house.map.door.openAngle);
+    assert.deepEqual(releaseEvents.slice(firstEvent),['door-blocked']);
+    controls.teleport(previous);
+    for(let i=0;i<30;i++)house.moveDoor(.05);
+    assert.equal(house.door.rotation.y,0);
+    assert.deepEqual(releaseEvents.slice(firstEvent),['door-blocked','door-shut']);
+    const stance={x:0,z:-11.5,yaw:.7,pitch:.2};
+    const loaded=new game.ThreeStory({getItem:()=>JSON.stringify({...story.state,version:1,position:stance})});
+    const resumed=new game.ThreeControls({camera:new THREE.PerspectiveCamera(),domElement:eventTarget,map:game.WORLD_MAP,
+        story:loaded,isPaused:()=>false,getDoorAngle:id=>house.doorAngle(id)});
+    const pose=resumed.snapshot();
+    assert.ok(Math.hypot(pose.x-stance.x,pose.z-stance.z)<1 && resumed.canOccupy(pose.x,pose.z));
+    assert.equal(pose.yaw,stance.yaw);assert.equal(pose.pitch,stance.pitch);
+    resumed.dispose();
+    story.toggleDoor('lock');
+    for(let i=0;i<30;i++)house.moveDoor(.05);
+}
+{
+    const previous=controls.snapshot();
     const chase=new game.ThreeWellChase(house);
     const start=chase.firstRunningPose(
         {x:-4.22,z:-20.78,yaw:0,pitch:0});

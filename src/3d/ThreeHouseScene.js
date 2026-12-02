@@ -618,15 +618,26 @@
         swingLeaf(id,leaf,spec,unlocked,delta,immediate=false) {
             const target=unlocked && !this.story.state.closedDoors.includes(id)?spec.openAngle:0;
             const from=leaf.rotation.y;
+            if(leaf.userData.blockedTarget!==undefined && (immediate || leaf.userData.blockedTarget!==target))delete leaf.userData.blockedTarget;
             if(immediate || from!==target){
                 const distance=target-from;
                 const step=immediate || this.reducedMotion?.matches ? Math.abs(distance) : Math.min(Math.abs(distance),2.4*delta);
                 const parts=Math.ceil(step/.065);
                 for(let n=1;n<=parts;n++){
                     const angle=n===parts && step===Math.abs(distance)?target:from+Math.sign(distance)*step*n/parts;
-                    if(!immediate && this.controls?.blocksLeaf(this.camera.position.x,this.camera.position.z,spec,angle))break;
+                    if(!immediate && this.controls?.blocksLeaf(this.camera.position.x,this.camera.position.z,spec,angle)){
+                        if(leaf.userData.blockedTarget!==target){
+                            leaf.userData.blockedTarget=target;
+                            this.onMechanismEvent?.('door-blocked');
+                        }
+                        break;
+                    }
                     leaf.rotation.y=angle;
                 }
+            }
+            if(from!==target && leaf.rotation.y===target){
+                delete leaf.userData.blockedTarget;
+                if(!immediate && target===0 && unlocked)this.onMechanismEvent?.('door-shut');
             }
             const site=leaf.userData.handleSite??=this.map.interactables.find(item=>item.id===id);
             const x=spec.handleX,z=spec.handleZ;

@@ -91,7 +91,7 @@
         }
         swingDoor(closing) {
             this.noiseBurst(.39,.23,closing?610:880,'bandpass');
-            if(closing)this.knock();else this.latch();
+            if(!closing)this.latch();
         }
         startEngine() {
             if (this.muted || !this.gain || this.engine) return;
