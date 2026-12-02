@@ -147,12 +147,19 @@ function close() {
 }
 const noticeHost = $('acquisitions');
 function progressSignature() {
-    const entries = new Map(story.carried().map(id => ['item.'+id,'“'+equipment[id][0]+copyText('main.progresssignature')]));
+    const entries = new Map(story.carried().map(id => ['item.'+id,copyText('main.progresssignature',equipment[id][0])]));
     for(const id of story.state.records) {
         const title = id==='portrait_back' ? game.PORTRAIT_BACK_RECORD.title : game.WORLD_MAP.interactables.find(item=>item.id===id)?.title;
         if(!title) continue;
-        const pages = story.state.documentViews[id] || (id==='crash_phone' ? story.state.phoneViews : []);
-        entries.set('record.'+id+'.'+pages.length,copyText('main.progresssignature.2')+title+'”');
+        const pages = id==='crash_phone' ? story.state.phoneViews : story.state.documentViews[id];
+        if(pages?.length){
+            const definitions=id==='crash_phone' ? game.PHONE_PAGES : game.DOCUMENTS[id].faces;
+            for(const page of pages){
+                entries.set('record.'+id+'.'+page,copyText('notice.recordPage',title,definitions[page].title));
+            }
+        }else{
+            entries.set('record.'+id,copyText('main.progresssignature.2',title));
+        }
     }
     return entries;
 }

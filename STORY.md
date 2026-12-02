@@ -2539,11 +2539,16 @@ WASD 或方向键移动，鼠标转头。连按两次 W 并按住第二下疾跑
 
 `main.progresssignature`
 
-”已加入道具
+“〔1〕”已加入道具
 
 `main.progresssignature.2`
 
-手记已更新：“
+手记已更新：“〔1〕”
+
+`notice.recordPage`
+
+手记已更新：“〔1〕”
+〔2〕
 
 `main.pocketletter`
 
