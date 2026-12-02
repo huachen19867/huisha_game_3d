@@ -156,16 +156,35 @@ function progressSignature() {
     }
     return entries;
 }
+const pendingNotices=[];
+let noticeTimer;
+function showNextNotice(){
+    if(noticeTimer!==undefined || !pendingNotices.length || document.hidden || !$('well-film').hidden)return;
+    const {key,message}=pendingNotices[0];
+    if(!noticeHost.firstChild){
+        const notice=document.createElement('div');
+        notice.textContent=message;noticeHost.append(notice);
+        audio.tone(key.startsWith('item.')?660:480,.13,.065);
+    }
+    noticeTimer=window.setTimeout(()=>{
+        noticeTimer=undefined;pendingNotices.shift();noticeHost.replaceChildren();showNextNotice();
+    },3200);
+}
+function pauseNotices(){
+    window.clearTimeout(noticeTimer);noticeTimer=undefined;
+}
+function clearNotices(){
+    pauseNotices();pendingNotices.length=0;noticeHost.replaceChildren();
+}
+document.addEventListener('visibilitychange',()=>document.hidden?pauseNotices():showNextNotice());
 let seenProgress=progressSignature();
 story.onProgress=()=>{
     const current=progressSignature();
     if(mode==='game') for(const [key,message] of current) {
         if(seenProgress.has(key)) continue;
-        const notice=document.createElement('div');notice.textContent=message;noticeHost.append(notice);
-        audio.tone(key.startsWith('item.')?660:480,.13,.065);
-        window.setTimeout(()=>notice.remove(),4200);
+        pendingNotices.push({key,message});
     }
-    seenProgress=current;
+    seenProgress=current;showNextNotice();
 };
 function pocketLetter() {
     const item=game.WORLD_MAP.interactables.find(entry=>entry.id==='car_envelope');
@@ -1308,7 +1327,7 @@ function title() {
     save(); if (reader.open) reader.close();
     scene.controls.clear(); releaseMouse();
     restoreMouse = false;
-    mode = 'title'; $('hud').hidden = true; $('title-screen').hidden = false;
+    clearNotices();mode = 'title'; $('hud').hidden = true; $('title-screen').hidden = false;
     audio.pause(); updateStatus(); $('begin').focus();
 }
 function pause() {
@@ -1368,7 +1387,7 @@ $('begin').addEventListener('click', () => {
 });
 $('restart').addEventListener('click', () => {
     open(copyText('main.text'), copyText('main.text.2'), [[copyText('main.text.3'), close], [copyText('main.text.4'), () => {
-        story.reset(); if(scene.watch){scene.watch.phase='quiet';scene.watch.root.visible=false;} scene.controls.teleport(scene.map.playerStart); audio.resetPosition();
+        clearNotices();story.reset(); if(scene.watch){scene.watch.phase='quiet';scene.watch.root.visible=false;} scene.controls.teleport(scene.map.playerStart); audio.resetPosition();
         scene.syncState(true); evidenceJournal.sync(); close(); updateStatus();
     }]], copyText('main.text.5'));
 });
@@ -1555,7 +1574,7 @@ try {
                 return;
             }
             if(kind==='film'){
-                releaseMouse();$('well-film').hidden=false;$('skip-well').focus();audio.water('pour');return;
+                pauseNotices();releaseMouse();$('well-film').hidden=false;$('skip-well').focus();audio.water('pour');return;
             }
             if(kind==='crease'){audio.paper();return;}
             if(kind==='land'){
@@ -1569,7 +1588,7 @@ try {
                 return;
             }
             if(kind==='run'){
-                $('well-film').hidden=true;restoreMouse=!!window.matchMedia?.('(pointer:fine)').matches;resumeWorld();
+                $('well-film').hidden=true;showNextNotice();restoreMouse=!!window.matchMedia?.('(pointer:fine)').matches;resumeWorld();
             }
             if(kind==='stumble'){
                 panel.hidden=true;audio.knock();return;

@@ -36,7 +36,6 @@
 body:has(#water-inspector:not([hidden])) .hud-top { visibility:hidden; }
 body:has(#water-inspector:not([hidden])) #acquisitions { bottom:max(6px,env(safe-area-inset-bottom)); }
 body:has(#water-inspector:not([hidden])):has(#acquisitions:not(:empty)) #water-inspector { bottom:56px; max-height:min(55dvh,calc(100dvh - 65px)); }
-body:has(#water-inspector:not([hidden])) #acquisitions div:not(:last-child) { display:none; }
 @media(min-width:900px), (max-height:520px) and (min-width:681px) {
     body:has(#water-inspector:not([hidden])):has(#acquisitions:not(:empty)) #water-inspector { max-height:calc(100dvh - 66px); }
 }

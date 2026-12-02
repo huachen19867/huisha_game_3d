@@ -242,6 +242,15 @@ try {
     assert.equal(byReceipt.state.arrival,'gate');assert.ok(byReceipt.carried().includes('key'));
     assert.ok(!byReceipt.state.records.includes('duty_book') && !byReceipt.state.records.includes('car_envelope'));
     ui.inspect('clerk');ui.click('这封信是谁寄的？');assert.match(ui.$('reader-body').textContent,/昨天有封信从村里寄来/);
+    ui.destroy();ui=await boot(JSON.stringify({version:1,arrival:'keys',chapterEdition:2}),savedPreferences);
+    ui.$('begin').click();ui.inspect('key_board');ui.click('东街 6 号');
+    const acquisitions=ui.$('acquisitions');
+    assert.equal(acquisitions.childElementCount,1);
+    assert.match(acquisitions.textContent,/手记已更新/);
+    ui.click('收好钥匙');assert.equal(acquisitions.parentNode,ui.document.body);
+    await new Promise(resolve=>setTimeout(resolve,3300));
+    assert.equal(acquisitions.childElementCount,1);
+    assert.match(acquisitions.textContent,/“钥匙”已加入道具/);
     // Existing hall saves start at their original pose and keep the old discovery history.
     ui.destroy(); ui = await boot(JSON.stringify({version:1,position:{x:0,z:3.4,yaw:Math.PI,pitch:0}}),savedPreferences); ui.$('begin').click();
     ui.key('KeyM'); assert.equal(ui.$('reader-title').textContent, '探索地图');
