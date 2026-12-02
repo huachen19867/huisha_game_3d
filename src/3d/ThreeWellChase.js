@@ -192,7 +192,7 @@
             h.onWatchEvent?.('film',0);
         }
         firstRunningPose(pose){
-            const door={x:6.4,z:-21.4};
+            const kitchen={x:6.4,z:-21.4},west={x:-6.24,z:-17.85};
             const clearTo=point=>{
                 const dx=point.x-pose.x,dz=point.z-pose.z;
                 const steps=Math.ceil(Math.hypot(dx,dz)/.12);
@@ -200,8 +200,11 @@
                     if(!this.house.controls.canOccupy(pose.x+dx*n/steps,pose.z+dz*n/steps))return false;
                 return true;
             };
+            // From behind the well, a clear run to the west room avoids crossing the bride.
+            const exit=pose.x<=-3.8 && clearTo(west)?'west':'kitchen';
+            const door=exit==='west'?west:kitchen;
             const aim=clearTo(door)?door:this.pathTo(door,pose).reverse().find(clearTo);
-            return {...pose,yaw:aim?Math.atan2(aim.x-pose.x,aim.z-pose.z):pose.yaw,pitch:0};
+            return {...pose,exit,yaw:aim?Math.atan2(aim.x-pose.x,aim.z-pose.z):pose.yaw,pitch:0};
         }
         frameFilm(){
             const h=this.house,t=this.time;

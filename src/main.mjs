@@ -1005,6 +1005,7 @@ function moveSkirtPaper(place) {
     story.state.wellScrapPlace=place;
     story.save();scene.syncState();audio.paper();
 }
+const coarsePointer=window.matchMedia?.('(pointer:coarse)');
 const wellExitCopy = {
     road: {safe:'well.exit.safe.road', account:'well.exit.account.road'},
     kitchen: {safe:'well.exit.safe.kitchen', account:'well.exit.account.kitchen'},
@@ -1574,7 +1575,7 @@ try {
                 return;
             }
             panel.hidden=false;
-            panel.textContent=copyText(kind==='safe'?wellExitCopy[scene.watch.escapeArea].safe:'main.words.run');
+            panel.textContent=copyText(kind==='safe'?wellExitCopy[scene.watch.escapeArea].safe:scene.watch.escapePose?.exit==='west'?'well.run.west':'main.words.run');
             panel.dataset.cue=kind;
             if(kind==='safe')audio.resetPosition();
             clearTimeout(yardMessageTimer);
@@ -1607,7 +1608,7 @@ try {
             if (!paused) {
                 if(!$('arrival-controls').hidden && Math.hypot(position.x-scene.map.roadStart.x,position.z-scene.map.roadStart.z)>4)$('arrival-controls').hidden=true;
                 story.visitPosition(position);
-                const headline=scene.watch?.phase==='chase'?copyText('main.headline.onframe'):story.headline(position);
+                const headline=scene.watch?.phase==='chase'?copyText(coarsePointer?.matches?'well.run.touch':'main.headline.onframe'):story.headline(position);
                 if($('objective').textContent!==headline) $('objective').textContent=headline;
             }
             if (!paused && story.state.lamp === 'lit' && story.inDraft(position) && !story.state.shielded) {

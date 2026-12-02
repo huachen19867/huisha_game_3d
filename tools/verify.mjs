@@ -255,6 +255,9 @@ house.createArchitecture(); house.createProps(); await house.loadModels();
         }
     }
     const west=well.firstRunningPose({x:-4.4,z:-22,yaw:0,pitch:0});
+    assert.equal(west.exit,'west');
+    assert.equal(well.escapePose.exit,'kitchen');
+    assert.ok(Math.abs(west.yaw-Math.atan2(-6.24-west.x,-17.85-west.z))<.001);
     for(let d=0;d<.65;d+=.1)
         assert.ok(rig.controls.canOccupy(west.x+Math.sin(west.yaw)*d,west.z+Math.cos(west.yaw)*d),'first steps from the far side clear the well');
     for(let i=0;i<171;i++)well.update(.05);
@@ -500,6 +503,17 @@ for (const angle of [0, Math.PI / 6, Math.PI / 4, Math.PI / 3, Math.PI / 2]) {
     }
 }
 assert.equal(controls.canOccupy(0, -11.5), true, 'the fully open doorway must be passable');
+{
+    const previous=controls.snapshot();
+    const chase=new game.ThreeWellChase(house);
+    const start=chase.firstRunningPose(
+        {x:-4.22,z:-20.78,yaw:0,pitch:0});
+    assert.equal(start.exit,'west');
+    controls.teleport(start);controls.keys.add('KeyW');controls.sprinting=true;
+    for(let i=0;i<30 && camera.position.x>=-6.12;i++)controls.update(.05);
+    assert.ok(camera.position.x< -6.12,'holding forward from the west side actually clears the west threshold');
+    controls.clear();controls.teleport(previous);chase.root.removeFromParent();
+}
 house.door.rotation.y = 0; paused = true; house.moveDoor(0.05);
 assert.equal(house.door.rotation.y, 0, 'reading pauses the opening motion');
 paused = false; house.reducedMotion = { matches: true }; house.moveDoor(0.05);
