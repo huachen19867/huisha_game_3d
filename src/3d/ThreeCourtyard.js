@@ -432,6 +432,7 @@
             h.label('appointment-slip',copyText('family.printedStub'),[.48,.29],[.13,-.062,-.34],[-Math.PI/2,0,-.10],'medicine_letter',this.packetSite,'#c59f98','#544340');
             this.letter = h.label('unmailed-letter', copyText('courtyard.unmailed-letter'), [.53,.26], [-.055,-.057,-.33], [-Math.PI / 2,0,.045], 'medicine_letter', this.packetSite,'#bdae89','#3c332c');
             const letterRecord = h.map.interactables.find(item => item.id === 'medicine_letter');
+            this.drawer.userData.waterAction = 'drawer';
             this.drawerSite=new THREE.Group();this.drawer.add(this.drawerSite);
             letterRecord.targetObject=this.drawerSite;
             this.marker = h.mesh('bucket-selection', new THREE.TorusGeometry(0.31, 0.012, 6, 32),
@@ -571,6 +572,14 @@
             const h = this.house, width = h.root?.clientWidth || 1280, height = h.root?.clientHeight || 720;
             const sidePanel = width >= 900 || (height <= 520 && width > 680);
             h.camera.setViewOffset(width, height, sidePanel ? width * 0.19 : 0, sidePanel ? 0 : height * (width < 600 ? .19 : .12), width, height);
+            if (h.story.state.waterSolved && !this.weighing) {
+                h.camera.position.set(8.5,1.75,-20.98);
+                h.camera.lookAt(8.5,.63,-21.88);
+                const room = h.camera.aspect * (sidePanel ? .55 : .96);
+                h.camera.fov = Math.max(44, THREE.MathUtils.radToDeg(2*Math.atan(1.24/(2*1.44*room))));
+                h.camera.updateProjectionMatrix();h.camera.updateMatrixWorld(true);
+                return;
+            }
             const distance = 3.8;
             h.camera.fov = Math.max(h.inspectionFov || 66, THREE.MathUtils.radToDeg(2 * Math.atan((width < 600 ? 4.4 : 4.8) / (2 * distance * h.camera.aspect * (sidePanel ? 0.55 : 1)))));
             h.camera.updateProjectionMatrix();
@@ -585,7 +594,9 @@
             const hits = ray.intersectObjects(h.scene.children, true);
             for (const hit of hits) {
                 for (let object = hit.object; object; object = object.parent) {
-                    if (object.userData.waterAction) return object.userData.waterAction;
+                    const action = object.userData.waterAction;
+                    if (action === 'drawer') return this.house.story.state.waterSolved ? action : null;
+                    if (action) return this.house.story.state.waterSolved ? null : action;
                 }
                 if (hit.object.userData.blocksSight) return null;
             }

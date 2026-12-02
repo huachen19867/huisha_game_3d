@@ -880,13 +880,25 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 `courtyardmap.water_station.text`
 
-桌上是两只提桶，桶底分别打着「三升」「五升」。桌子左边是水缸，右边的槽通下水。压了压秤盘，下面的抽屉也动了一下。
+桌上是两只提桶，桶底分别打着「三升」「五升」。右手边是水缸，左手边的水槽通下水。压了压秤盘，下面的抽屉也动了一下。
 
 ### 秤桌抽屉里的信
 
 `courtyardmap.medicine_letter.title`
 
 夹着饭钱的家书
+
+`water.drawerTitle`
+
+秤桌抽屉
+
+`water.drawerLook`
+
+查看信封
+
+`water.drawerEmpty`
+
+查看空抽屉
 
 `family.packet`
 
@@ -2845,7 +2857,7 @@ WASD 或方向键移动，鼠标转头。连按两次 W 并按住第二下疾跑
 
 `main.water`
 
-秤盘已经压平，桌下的抽屉打开了。退回桌前，可以低头查看家书。
+秤盘压平了，抽屉停在桌沿外。
 
 `main.water.2`
 

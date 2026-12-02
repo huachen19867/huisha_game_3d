@@ -3,6 +3,8 @@
     padding: 16px 20px; background: #192018f7; border-color: #847758;
 }
 #water-inspector .inspection-notes:has(.evidence-empty) { display:none; }
+#water-inspector[data-drawer="true"] :is(.water-goal,.bucket-pair,.water-controls,#water-weigh,.water-links,.inspection-notes) { display:none; }
+#water-drawer { width:100%; margin-top:8px; min-height:48px; background:#694934; border-color:#ab865c; }
 .water-heading, .water-links { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .water-heading h2 { margin:0; font-size:25px; letter-spacing:.16em; }
 .water-heading button, .water-links button { background:transparent; border:0; padding:6px 10px; min-height:44px; font-size:15px; }

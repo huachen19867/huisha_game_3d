@@ -468,7 +468,10 @@ try {
     assert.equal(ui.scene.courtyard.needle.rotation.z, 0); assert.equal(ui.scene.courtyard.buckets[1].position.x, 9.4);
     assert.ok(Math.abs(ui.scene.courtyard.pan.position.y - 0.1) < 1e-9);
     assert.match(ui.$('water-status').textContent, /对准四升/); ui.scene.courtyard.update(1);
-    ui.$('water-leave').click();
+    assert.equal(ui.$('water-drawer').hidden,false);ui.$('water-drawer').click();
+    assert.equal(ui.scene.inspectionReturn,null);assert.equal(ui.$('reader-title').textContent,'写着我名字的信封');
+    assert.ok(!ui.scene.story.state.records.includes('medicine_letter'));
+    ui.click('离开秤桌');
     ui.inspect('memory_album');ui.click('把石桥旧照放进相角');assert.ok(ui.scene.story.state.photoFiled);
     assert.ok(!ui.scene.story.carried().includes('roadPhoto'));ui.click('翻入记忆 · 录取那年');
     const returnPose = { ...ui.scene.story.state.memoryReturn };

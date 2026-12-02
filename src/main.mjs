@@ -560,6 +560,11 @@ function updateWater(message) {
         button.style.setProperty('--water-level', (100 * story.state.buckets[index] / (index ? 5 : 3)) + '%');
         button.disabled = story.state.waterSolved || !!scene.courtyard.weighing;
     });
+    const drawerReady = story.state.waterSolved && !scene.courtyard.weighing;
+    $('water-inspector').dataset.drawer = String(drawerReady);
+    $('water-drawer').hidden = !drawerReady;
+    $('water-drawer').textContent = copyText(story.state.familyLetterTaken ? 'water.drawerEmpty' : 'water.drawerLook');
+    $('water-title').textContent = copyText(drawerReady ? 'water.drawerTitle' : 'main.inspect.15');
     const locked = story.state.waterSolved || !!scene.courtyard.weighing;
     const index = scene.courtyard.selected;
     const amount = story.state.buckets[index];
@@ -577,9 +582,16 @@ function water() {
     updateWater(story.state.waterSolved ? copyText('main.water')
         : copyText('main.water.2'));
     evidenceJournal.sync();
-    (story.state.waterSolved ? $('water-leave') : document.querySelector('[data-bucket][aria-pressed=true]')).focus();
+    (story.state.waterSolved ? $('water-drawer') : document.querySelector('[data-bucket][aria-pressed=true]')).focus();
 }
 function waterAction(action) {
+    if (action === 'drawer') {
+        if (!reader.open && scene.inspectionKind === 'water' && story.state.waterSolved && !scene.courtyard.weighing) {
+            leaveInspection(false);
+            familyPacket();
+        }
+        return;
+    }
     if (reader.open || scene.inspectionKind !== 'water' || story.state.waterSolved || scene.courtyard.weighing) return;
     if (/^bucket[01]$/.test(action)) {
         scene.courtyard.selected = Number(action.slice(-1));
@@ -1394,7 +1406,7 @@ $('lock-attempt').addEventListener('click', () => {
     showToast(copyText('main.text.7'));
 });
 document.querySelectorAll('[data-bucket]').forEach(button => button.addEventListener('click', () => waterAction(`bucket${button.dataset.bucket}`)));
-for (const action of ['fill', 'empty', 'pour', 'weigh']) $(`water-${action}`).addEventListener('click', () => waterAction(action));
+for (const action of ['fill', 'empty', 'pour', 'weigh', 'drawer']) $(`water-${action}`).addEventListener('click', () => waterAction(action));
 $('water-leave').addEventListener('click', () => leaveInspection());
 $('water-records').addEventListener('click', () => journal(true));
 $('water-hint').addEventListener('click', () => guidance(0, true));
@@ -1570,10 +1582,11 @@ try {
         },
         onScaleEvent: event => {
             if (event.phase === 'ready') {
+                if (story.state.waterSolved && scene.inspectionKind === 'water') scene.courtyard.frame();
                 updateWater();
                 const active = document.activeElement;
                 if (scene.inspectionKind === 'water' && !reader.open && [document.body, scene.renderer.domElement, $('water-weigh')].includes(active)) {
-                    (story.state.waterSolved ? $('water-leave') : $('water-weigh')).focus({ preventScroll: true });
+                    (story.state.waterSolved ? $('water-drawer') : $('water-weigh')).focus({ preventScroll: true });
                 }
                 return;
             }
