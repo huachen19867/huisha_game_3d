@@ -15,8 +15,15 @@ function subtitles(copy) {
     section('drive-intro.playdrive',.55,b.inside);
     section('drive-intro.playdrive.2',b.inside,b.cut-.25);
     cues.push({at:b.cut-.25,text:''});
-    section('drive-intro.playdrive.3',b.cut+.35,b.scare-.6);
-    cues.push({at:b.scare-.6,text:''},{at:b.impact+.38,text:copy('drive.brake')},{at:b.wake+.74,text:''});
+    const sightingKey='drive-intro.playdrive.3';
+    const sighting=copy(sightingKey).trim().split(/\n\s*\n/);
+    if(sighting.length===3){
+        cues.push({at:b.cut+.35,text:sighting[0]},
+            {at:b.scare-3.3,text:sighting[1]}, {at:b.scare-.65,text:sighting[2]});
+    }else{
+        section(sightingKey,b.cut+.35,b.scare+.48);
+    }
+    cues.push({at:b.scare+.48,text:''},{at:b.impact+.38,text:copy('drive.brake')},{at:b.wake+.74,text:''});
     section('drive-intro.playdrive.4',b.wake+1.15,b.end-.45);
     cues.push({at:b.end-.45,text:''});
     return cues;
@@ -29,11 +36,15 @@ export function playDrive(house, video, glass, subtitle, finish, sound) {
     const startSound=()=>{if(!started){started=true;sound.start();}};
     async function useLiveScene() {
         if(!active||live||wakeCamera)return;
-        live=true;video.pause();video.hidden=true;glass.hidden=false;glass.style.backgroundColor='';last=null;
+        live=true;video.pause();last=null;
         const {drivingScene}=await import('./drive-scene.mjs');
+        paint=await cockpitLayers().catch(()=>null);
         if(!active)return;
         scene=drivingScene(house);
-        cockpitLayers().then(layer=>{if(active)paint=layer;}).catch(()=>{});
+    }
+    function videoEnded() {
+        if(video.currentTime<b.wake)useLiveScene();
+        // A complete film enters the roadside wake on the next animation frame.
     }
     function playVideo() {
         video.play().catch(()=>{if(!document.hidden)useLiveScene();});
@@ -57,6 +68,7 @@ export function playDrive(house, video, glass, subtitle, finish, sound) {
                 const ctx=glass.getContext('2d');
                 ctx.clearRect(0,0,w,h);
                 paint?.(ctx,w,h,t,reduced);
+                video.hidden=true;glass.hidden=false;
             }else if(!live){
                 if(wakeCamera){
                     if(last!==null)t+=Math.min(.15,(now-last)/1000);
@@ -92,7 +104,7 @@ export function playDrive(house, video, glass, subtitle, finish, sound) {
     }
     document.addEventListener('visibilitychange',visibility);
     video.addEventListener('playing',startSound);
-    video.addEventListener('ended',finish);
+    video.addEventListener('ended',videoEnded);
     video.addEventListener('error',useLiveScene);
     subtitle.hidden=true;subtitle.textContent='';
     video.hidden=false;glass.hidden=true;video.currentTime=0;
@@ -101,7 +113,7 @@ export function playDrive(house, video, glass, subtitle, finish, sound) {
     return ()=>{
         active=false;window.cancelAnimationFrame(request);
         video.removeEventListener('playing',startSound);
-        video.removeEventListener('ended',finish);video.removeEventListener('error',useLiveScene);
+        video.removeEventListener('ended',videoEnded);video.removeEventListener('error',useLiveScene);
         document.removeEventListener('visibilitychange',visibility);
         video.pause();scene?.dispose();glass.hidden=true;glass.style.backgroundColor='';
     };
