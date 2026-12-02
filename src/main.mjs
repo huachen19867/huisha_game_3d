@@ -1481,10 +1481,11 @@ $('portrait-read').addEventListener('click', () => {
 document.querySelectorAll('[data-phone-page]').forEach(button => button.addEventListener('click', () => phonePage(button.dataset.phonePage)));
 $('phone-leave').addEventListener('click', () => leaveInspection());
 $('phone-records').addEventListener('click', () => journal(true));
-$('phone-read').addEventListener('click', () => {
+function readPhonePage(){
     if (reader.open || scene.inspectionKind !== 'phone' || !story.readPhonePage(scene.phone.page)) return;
-    audio.paper(); save(); updatePhone(); $('phone-reading').querySelector('details').open = true;
-});
+    audio.paper(); save(); scene.phone.draw(); updatePhone(); $('phone-reading').querySelector('details').open = true;
+}
+$('phone-read').addEventListener('click',readPhonePage);
 $('document-leave').addEventListener('click', () => leaveInspection());
 $('document-records').addEventListener('click', () => journal(true));
 function joinDraft(){
@@ -1737,7 +1738,9 @@ try {
             if(kind!=='phone') return;
         }
         if (scene.inspectionKind === 'phone') {
-            const page = scene.phone.pick(event.clientX, event.clientY); if (page) phonePage(page);
+            const action=scene.phone.pick(event.clientX,event.clientY);
+            if(action==='read')readPhonePage();
+            else if(action)phonePage(action);
         } else if (scene.inspectionKind === 'water') {
             const action = scene.courtyard.pick(event.clientX, event.clientY); if (action) waterAction(action); else leaveInspection();
         } else {

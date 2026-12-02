@@ -35,15 +35,27 @@
             ctx.fillStyle = '#e1e5d9'; ctx.font = '64px "Microsoft YaHei", sans-serif';
             const definition = game.PHONE_PAGES[this.page]; ctx.fillText(definition?.title || copyText('phone.draw.2'), 52, 188, 665);
             ctx.fillStyle = '#3a5357'; ctx.fillRect(52, 225, 664, 3);
-            const lines = definition?.lines || [copyText('memorymap.calls.title'), copyText('memorymap.recording.title'), '', copyText('phone.draw.3')];
-            lines.forEach((line, i) => {
-                ctx.fillStyle = i === 1 ? '#e5d4ab' : '#c6d2cc'; ctx.font = `${i === 1 ? 74 : 48}px "Microsoft YaHei", sans-serif`;
-                ctx.fillText(line, 52, 340 + i * 105, 664);
-            });
-            for (const [i, page] of ['calls', 'recording'].entries()) {
-                ctx.fillStyle = this.page === page ? '#4c615a' : '#24383b'; ctx.fillRect(36 + i * 356, 1060, 340, 130);
-                ctx.fillStyle = '#e1e5d9'; ctx.font = '44px "Microsoft YaHei", sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(i ? copyText('phone.draw.4') : copyText('memorymap.calls.title'), 206 + i * 356, 1140, 310); ctx.textAlign = 'left';
+            this.targets=[];
+            const button=(action,label,x,y,w,h,selected=false)=>{
+                this.targets.push({action,x,y,w,h});
+                ctx.fillStyle=selected?'#435e56':'#253b3e';ctx.fillRect(x,y,w,h);
+                ctx.fillStyle=selected?'#c5a870':'#71978b';ctx.fillRect(x,y,7,h);
+                ctx.fillStyle='#e1e5d9';ctx.font='48px "Microsoft YaHei", sans-serif';
+                ctx.fillText(label,x+32,y+h/2+17,w-60);
+            };
+            if(!definition){
+                button('calls',game.PHONE_PAGES.calls.title,36,295,696,218);
+                button('recording',game.PHONE_PAGES.recording.title,36,548,696,218);
+            }else{
+                definition.lines.forEach((line,i)=>{
+                    ctx.fillStyle=i===1?'#e5d4ab':'#c6d2cc';
+                    ctx.font=(i===1?74:48)+'px "Microsoft YaHei", sans-serif';
+                    ctx.fillText(line,52,323+i*88,664);
+                });
+                const noted=this.house.story.state.phoneViews.includes(this.page);
+                button('read',copyText(noted?'phone.readAgain':'index.phone-read'),36,902,696,132);
+                button('calls',game.PHONE_PAGES.calls.title,36,1060,340,130,this.page==='calls');
+                button('recording',copyText('phone.draw.4'),392,1060,340,130,this.page==='recording');
             }
             ctx.strokeStyle='rgba(213,230,227,.58)';ctx.lineWidth=2;
             for(const line of [[[768,107],[740,131],[715,134],[689,191],[665,215]],[[740,131],[699,116],[682,93]],[[715,134],[722,180],[708,208]]]){
@@ -70,8 +82,7 @@
             const ray = new THREE.Raycaster(); ray.setFromCamera(point, h.camera);
             const hit = ray.intersectObject(this.screen)[0]; if (!hit) return null;
             const x = hit.uv.x * 768, y = (1 - hit.uv.y) * 1280;
-            if (y < 1060 || y > 1190) return null;
-            return x >= 36 && x <= 376 ? 'calls' : x >= 392 && x <= 732 ? 'recording' : null;
+            return this.targets.find(r=>x>=r.x && x<=r.x+r.w && y>=r.y && y<=r.y+r.h)?.action ?? null;
         }
         end() { this.root.position.copy(this.home); this.root.rotation.set(-Math.PI / 2, 0, 0); this.selectPage('home'); }
     }
