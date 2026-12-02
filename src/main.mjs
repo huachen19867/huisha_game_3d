@@ -1577,9 +1577,13 @@ try {
                 pauseNotices();releaseMouse();$('well-film').hidden=false;$('skip-well').focus();audio.water('pour');return;
             }
             if(kind==='crease'){audio.paper();return;}
+            if(kind==='firstFoot'){
+                if(!audio.sample('footstep_concrete_001',.30))audio.noiseBurst(.10,.13,780);
+                return;
+            }
             if(kind==='land'){
                 audio.noiseBurst(.21,.12,1650,'bandpass');
-                if(!audio.sample('impactWood_light_001',.27))audio.noiseBurst(.07,.18,380);
+                if(!audio.sample('footstep_concrete_002',.22))audio.noiseBurst(.07,.18,380);
                 return;
             }
             if(kind==='step' || kind==='returnStep'){

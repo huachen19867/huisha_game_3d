@@ -98,7 +98,26 @@
             this.feet=[-1,1].map(side=>{
                 const leg=new T.Group();leg.position.set(side*.12,.38,0);this.root.add(leg);
                 const shin=part('paper-trouser-leg',new T.CylinderGeometry(.060,.075,.31,6),black,leg);shin.position.y=-.15;
-                const shoe=part('folded-paper-shoe',new T.BoxGeometry(.13,.075,.23),black,leg);shoe.position.set(0,-.33,.046);
+                // A folded sole, narrow heel and turned-up toe remain visible beneath the robe.
+                const outline=new T.Shape();
+                outline.moveTo(-.042,-.084);outline.lineTo(.042,-.084);
+                outline.quadraticCurveTo(.072,.026,.062,.109);
+                outline.quadraticCurveTo(.048,.174,0,.183);
+                outline.quadraticCurveTo(-.052,.172,-.062,.109);
+                outline.quadraticCurveTo(-.072,.026,-.042,-.084);
+                const shoePart=(name,thickness,mat,y)=>{
+                    const geo=new T.ExtrudeGeometry(outline,{depth:thickness,bevelEnabled:false,curveSegments:5});
+                    geo.rotateX(Math.PI/2);
+                    const vertices=geo.attributes.position;
+                    for(let j=0;j<vertices.count;j++){
+                        const z=vertices.getZ(j);
+                        vertices.setY(j,vertices.getY(j)+.040*smooth(z,.093,.183));
+                    }
+                    geo.computeVertexNormals();
+                    part(name,geo,mat,leg).position.y=y;
+                };
+                shoePart('folded-paper-shoe',.048,black,-.314);
+                shoePart('layered-paper-sole',.015,paper,-.362);
                 return leg;
             });
             this.arms=[-1,1].map(side=>{
@@ -135,14 +154,21 @@
         }
         pose(t,climb){
             const root=this.root, reach=smooth(t,.18,1.78),rise=smooth(t,2.65,4.14);
-            const crest=smooth(t,4.88,6.62),land=smooth(t,7.15,7.96);
+            const crest=smooth(t,4.88,6.62),land=smooth(t,7.15,7.76);
             if(climb){
                 root.position.set(-3,-1.48+.59*reach+.70*rise+1.12*crest-.93*land,
                     -21.95+.20*reach+.10*rise+.26*crest+.74*smooth(t,6.32,7.69));
                 root.rotation.y=.06+.37*smooth(t,5.46,6.74);
             }
             this.coat.rotation.x=climb?.085*crest-.07*land:.025;
-            this.feet.forEach((leg,i)=>{leg.rotation.x=climb?.64*(crest-land):.14*Math.sin(t*6+i*Math.PI);});
+            // The lifted hem exposes the shoes over the coping, then drops after the second foot.
+            this.coat.scale.y=climb?1-.15*crest*(1-smooth(t,7.96,8.19)):1;
+            this.coat.position.y=1.24*(1-this.coat.scale.y);
+            this.feet.forEach((leg,i)=>{
+                const trailing=climb && i===1?smooth(t,6.36,7.12)*(1-smooth(t,7.76,7.96)):0;
+                leg.position.y=.38+.16*trailing;
+                leg.rotation.x=climb?.64*(crest-land)+.42*trailing:.14*Math.sin(t*6+i*Math.PI);
+            });
             this.head.rotation.z=climb?-.035+.05*smooth(t,4.9,5.7):.018;
             this.head.rotation.x=climb?.53-.55*smooth(t,4.20,4.76):.035;
             this.head.rotation.y=climb?-.38+.66*smooth(t,4.27,4.73)-.28*crest:0;
@@ -213,6 +239,12 @@
                     h.controls.teleport(this.escapePose);
                     this.showingExit=true;
                 }
+                return;
+            }
+            if(t>=6.62){
+                // At the lip, cut low enough to keep the hem, both shoes and the paving in frame.
+                h.camera.position.set(-2.21,.27,-19.84);
+                h.camera.lookAt(-3,.36,-20.98);
                 return;
             }
             const pull=h.reducedMotion?.matches?1:smooth(t,4.82,7.65);
@@ -374,6 +406,7 @@
                 if(h.isReading?.())return;
                 const previous=this.time;this.time+=dt;
                 for(const beat of [1.74,2.47])if(previous<beat && this.time>=beat)h.onWatchEvent?.('crease',0);
+                if(previous<7.76 && this.time>=7.76)h.onWatchEvent?.('firstFoot',0);
                 if(previous<7.96 && this.time>=7.96)h.onWatchEvent?.('land',0);
                 this.pose(this.time,true);this.frameFilm();
                 if(this.time>=9.18)this.release();
