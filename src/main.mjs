@@ -416,7 +416,8 @@ function returnMemory() {
     if (reader.open) reader.close(); save(); resumeWorld();
 }
 function guidance(stage = 0, backToLock = !!scene?.inspectionReturn) {
-    const hint = story.guidance(stage,scene.playerSnapshot());
+    const hint = scene.inspectionKind==='water' && !story.state.waterSolved
+        ? story.waterGuidance(stage,true) : story.guidance(stage,scene.playerSnapshot());
     const actions = [[copyText('memoryjournal.show.2'), () => journal(backToLock)], [backToLock ? inspectionLabel() : copyText('memoryjournal.show'), backToLock ? resumeInspection : close]];
     if(hint.record){
         const record=knownRecords().find(entry=>entry.id===hint.record);

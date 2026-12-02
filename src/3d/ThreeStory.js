@@ -7,6 +7,35 @@
         uniformTaken:false, courtyard: false, crossedYard: false, wellEscaped:false, wellFell:false, firstWellExit:null, wellScrapPlace:'rim', wellRopeFreed:false, bucketParked:false, wellGripOpen:false, maskHung:false, formJoined:false, buckets: [0, 0], waterSolved: false, departure: null, rememberPlace:null, position: null, lamp: 'altar', shielded: false,
         memory: null, memoryReturn: null, phoneViews: [], documentViews: {}, fareTinOpen: false, familyLetterTaken:false, heightStripTaken: false, riceStage:'covered', porkOnRice:false, leakMuffled:false, stoveLit:false, schoolFormsCompared: false, legacySchoolSolved: false, reasoningRevision: 3, deductions: { school: false, hospital: false, crash: false }, drafts: {} });
     const validPose = pose => pose && [pose.x, pose.z, pose.yaw, pose.pitch].every(Number.isFinite);
+    const capacities=[3,5];
+    const moveLabels={
+        fill:['water.hint.fillSmall','water.hint.fillLarge'],
+        empty:['water.hint.emptySmall','water.hint.emptyLarge'],
+        pour:['water.hint.pourSmall','water.hint.pourLarge']
+    };
+    function bucketMove(levels,index,action){
+        const next=[...levels],other=1-index;
+        if(action==='fill')next[index]=capacities[index];
+        else if(action==='empty')next[index]=0;
+        else{
+            const amount=Math.min(levels[index],capacities[other]-levels[other]);
+            next[index]-=amount;next[other]+=amount;
+        }
+        return next;
+    }
+    // There are only 24 possible water levels. Search from the actual saved state.
+    function waterRoute(levels){
+        const queue=[{levels,steps:[]}],seen=new Set([levels.join(',')]);
+        for(const node of queue){
+            if(node.levels[1]===4)return node.steps;
+            for(const index of [1,0])for(const action of ['pour','fill','empty']){
+                const next=bucketMove(node.levels,index,action),key=next.join(',');
+                if(seen.has(key))continue;
+                seen.add(key);queue.push({levels:next,steps:[...node.steps,{action,index,levels:next}]});
+            }
+        }
+        throw new Error('Water levels outside puzzle range');
+    }
     class ThreeStory {
         constructor(storage) {
             this.state = freshState();
@@ -256,23 +285,16 @@
             return true;
         }
         canUseBucket(index) { return this.state.opened && !this.state.waterSolved && (index === 0 || index === 1); }
-        fillBucket(index) {
-            if (!this.canUseBucket(index)) return false;
-            const capacity = index ? 5 : 3;
-            if (this.state.buckets[index] === capacity) return false;
-            this.state.buckets[index] = capacity; this.save(); return true;
+        moveBucket(index,action){
+            if(!this.canUseBucket(index))return 0;
+            const next=bucketMove(this.state.buckets,index,action);
+            const amount=Math.abs(next[index]-this.state.buckets[index]);
+            if(amount){this.state.buckets=next;this.save();}
+            return amount;
         }
-        emptyBucket(index) {
-            if (!this.canUseBucket(index) || this.state.buckets[index] === 0) return false;
-            this.state.buckets[index] = 0; this.save(); return true;
-        }
-        pourBucket(index) {
-            if (!this.canUseBucket(index)) return 0;
-            const target = 1 - index, capacity = target ? 5 : 3;
-            const amount = Math.min(this.state.buckets[index], capacity - this.state.buckets[target]);
-            if (!amount) return 0;
-            this.state.buckets[index] -= amount; this.state.buckets[target] += amount; this.save(); return amount;
-        }
+        fillBucket(index) { return this.moveBucket(index,'fill')>0; }
+        emptyBucket(index) { return this.moveBucket(index,'empty')>0; }
+        pourBucket(index) { return this.moveBucket(index,'pour'); }
         carried() {
             const s=this.state, ids=[];
             if(s.arrival !== 'intro') ids.push('envelope');
@@ -539,12 +561,20 @@
             }
             return { text: copyText('story.guidance.text.4') };
         }
-        waterGuidance(stage) {
+        waterGuidance(stage,atTable=false) {
+            if(this.state.buckets[1]===4)return {text:copyText('water.hint.levels',...this.state.buckets)+'\n\n'+copyText('water.hint.weigh')};
+            if(stage<=0 && atTable)return {text:copyText('water.hint.goal'),next:copyText('story.waterguidance.next')};
             if (stage <= 0) return { text: this.state.records.includes('kitchen_note')
                 ? copyText('story.waterguidance.text')
                 : copyText('story.waterguidance.text.2'), next: copyText('story.waterguidance.next') };
             if (stage === 1) return { text: copyText('story.waterguidance.text.3'), next: copyText('story.waterguidance.next.2') };
-            return { text: copyText('story.waterguidance.text.4') };
+            const route=waterRoute(this.state.buckets);
+            const lines=[copyText('water.hint.levels',...this.state.buckets)];
+            for(const step of stage===2?route.slice(0,1):route){
+                lines.push(copyText(moveLabels[step.action][step.index],...step.levels));
+            }
+            if(stage>2)lines.push(copyText('water.hint.weigh'));
+            return {text:lines.join('\n\n'),next:stage===2?copyText('water.hint.route'):undefined};
         }
         memoryGuidance(stage) {
             const id = this.state.memory, definition = game.MEMORY_CASES[id];

@@ -479,6 +479,11 @@ try {
     ui.scene.courtyard.update(0.55); assert.match(ui.$('water-status').textContent, /偏重/);
     ui.$('water-leave').click(); assert.equal(ui.scene.courtyard.weighing, null);
     assert.deepEqual([...ui.scene.story.state.buckets], [0, 5]); ui.inspect('water_station');
+    ui.$('water-hint').click();ui.click('想一想量水办法');ui.click('按现在的水量提示一步');
+    assert.match(ui.$('reader-body').textContent,/小桶有3升，大桶有2升/);
+    assert.doesNotMatch(ui.$('reader-body').textContent,/倒空三升桶/);
+    ui.click('看完剩下的做法');assert.match(ui.$('reader-body').textContent,/放上秤盘/);
+    assert.deepEqual([...ui.scene.story.state.buckets],[0,5]);ui.key('KeyE');
     assert.equal(ui.$('water-fill').disabled, true);
     ui.document.querySelector('[data-bucket="1"]').click(); ui.$('water-fill').click(); ui.key('KeyP');
     ui.document.querySelector('[data-bucket="0"]').click(); ui.$('water-empty').click();

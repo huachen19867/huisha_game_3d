@@ -4599,23 +4599,51 @@ E / 点击　〔1〕
 
 `story.waterguidance.text.3`
 
-三升和五升的差是两升。先把五升桶倒进空的三升桶，就能在大桶里留下两升。
-
-试着把这两升留在小桶里：下一次添满大桶时，小桶还差多少才满？
+目标是让五升桶里剩四升。往另一只桶里倒水时，看它还能装多少；小桶要是只差一升就满，就能从满的大桶里分走一升。
 
 `story.waterguidance.next.2`
 
-直接查看量水做法
+按现在的水量提示一步
 
-`story.waterguidance.text.4`
+`water.hint.goal`
 
-从两桶空着开始：
+秤要称四升水。选中一只桶，可以添满、倒空，或把水倒进另一只桶。
 
-添满五升桶 → 倒入三升桶，余二升。
-倒空三升桶 → 把余下二升倒入小桶。
-再添满五升桶 → 倒入小桶，补上它缺的一升。
+`water.hint.levels`
 
-五升桶里现在恰好四升。把它放上秤盘。
+三升桶里有〔1〕升，五升桶里有〔2〕升。
+
+`water.hint.route`
+
+看完剩下的做法
+
+`water.hint.fillLarge`
+
+添满五升桶。小桶仍有〔1〕升。
+
+`water.hint.fillSmall`
+
+添满三升桶。大桶仍有〔2〕升。
+
+`water.hint.emptyLarge`
+
+倒空五升桶，留下小桶里的〔1〕升。
+
+`water.hint.emptySmall`
+
+倒空三升桶，留下大桶里的〔2〕升。
+
+`water.hint.pourLarge`
+
+从五升桶往三升桶倒。倒完后小桶有〔1〕升，大桶有〔2〕升。
+
+`water.hint.pourSmall`
+
+从三升桶往五升桶倒。倒完后小桶有〔1〕升，大桶有〔2〕升。
+
+`water.hint.weigh`
+
+选中五升桶，把它放上秤盘。
 
 `story.memoryguidance.text`
 
