@@ -1353,7 +1353,7 @@ function startDrive() {
     $('title-screen').hidden = true; audio.start();
     mode = 'drive'; scene.showingFilm = true; audio.update(scene.map.roadStart,true); $('drive').hidden = false; $('skip-drive').focus();
     stopDrive = playDrive(scene, $('drive-film'), $('drive-glass'), $('drive-caption'), leaveDrive, {
-        start:()=>audio.startEngine(), wiper:()=>audio.noiseBurst(.19,.052,920,'bandpass'),
+        start:()=>audio.startEngine(), inside:()=>audio.enterCabin(), wiper:()=>audio.noiseBurst(.19,.052,920,'bandpass'),
         cut:()=>audio.silenceRadio(), brake:()=>audio.brake(),
         impact:()=>{audio.stopEngine();audio.noiseBurst(.085,.31,620);audio.paper();}
     });
@@ -1515,7 +1515,7 @@ window.addEventListener('pagehide', event => {
     if (event.persisted) { audio.pause(); return; }
     clearInterval(saveTimer); audio.dispose(); scene?.dispose();
 });
-window.addEventListener('pageshow', event => { if (event.persisted && mode === 'game') audio.start(); });
+window.addEventListener('pageshow', event => { if (event.persisted && !document.hidden && (mode === 'game' || mode === 'drive')) audio.start(); });
 try {
     scene = new game.ThreeHouseScene({ root: $('world'), prompt: $('prompt'), focusMarker: $('focus-marker'), story, isPaused, onInspect: inspect,
         getPreferences: () => preferences.values,

@@ -6,6 +6,7 @@
     ];
     // Beats, MIDI notes and dynamics. Empty bars let the last string decay into the room.
     const scores={
+        radio:{beat:.64,length:32,notes:[[0,62,.70],[1,64,.46],[2,69,.67],[3.5,67,.45],[5,64,.61],[7,62,.49],[9,57,.54],[11,60,.44],[13,62,.69],[16,69,.60],[17.5,72,.45],[19,69,.65],[21,67,.51],[23,64,.48],[25,62,.67],[28,57,.40]]},
         road:{beat:.69,length:32,notes:[[0,50,.62],[1.5,57,.42],[3,62,.68],[5,64,.37],[7,57,.53],[12,55,.56],[13.5,62,.42],[16,60,.64],[19,57,.46],[23,50,.62]]},
         home:{beat:.82,length:40,notes:[[0,38,.58],[.08,62,.66],[2,65,.54],[3.5,67,.40],[6,60,.49],[8,57,.55],[13,43,.4],[14,55,.48],[17,60,.5],[20,62,.60],[23.5,57,.3],[28,50,.52]]},
         memory:{beat:.78,length:32,notes:[[0,43,.44],[.12,67,.45],[2,69,.36],[5,62,.55],[8,64,.41],[11,60,.48],[16,38,.42],[18,57,.47],[20,60,.49],[23,62,.61]]},
@@ -94,12 +95,20 @@
         }
         startEngine() {
             if (this.muted || !this.gain || this.engine) return;
-            this.setScore('road');
+            this.setScore(null);
             const ctx = this.context, engine = ctx.createOscillator(), level = ctx.createGain();
             engine.type = 'triangle'; engine.frequency.setValueAtTime(69,ctx.currentTime);
             level.gain.value = .23; engine.connect(level); level.connect(this.gain);
             engine.onended = () => { engine.disconnect(); level.disconnect(); };
             engine.start(); this.engine = engine;
+        }
+        enterCabin() {
+            if(!this.engine || this.radio)return;
+            this.setScore('radio');
+            const ctx=this.context,speaker=ctx.createBiquadFilter();
+            speaker.type='bandpass';speaker.frequency.value=980;speaker.Q.value=.75;
+            this.musicBus.disconnect();this.musicBus.connect(speaker);speaker.connect(this.gain);
+            this.radioSpeaker=speaker;
             const radio=ctx.createBufferSource();radio.buffer=this.noise;radio.loop=true;
             const tuning=ctx.createBiquadFilter();tuning.type='bandpass';tuning.frequency.value=1320;tuning.Q.value=7;
             const radioGain=ctx.createGain();radioGain.gain.value=.16;
@@ -108,7 +117,10 @@
             radio.start();this.radio=radio;
         }
         silenceRadio() {
-            if(this.scoreName==='road')this.setScore(null);
+            if(this.radioSpeaker){
+                this.radioSpeaker.disconnect();this.radioSpeaker=null;
+            }
+            if(this.scoreName==='radio')this.setScore(null);
             if(this.radio){this.radio.stop();this.radio=null;}
         }
         stopEngine() {

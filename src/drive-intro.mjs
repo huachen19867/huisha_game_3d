@@ -90,6 +90,7 @@ export function playDrive(house, video, glass, subtitle, finish, sound) {
                     glass.style.backgroundColor='rgba(5,8,10,'+opacity+')';
                 }
             }
+            if(previous<b.inside && t>=b.inside)sound.inside();
             if(t>=b.inside && t<b.scare && Math.floor(t*4.8/(2*Math.PI))>Math.floor(previous*4.8/(2*Math.PI)))sound.wiper();
             if(previous<b.cut && t>=b.cut)sound.cut();
             if(previous<b.scare+.58 && t>=b.scare+.58)sound.brake();

@@ -1,5 +1,7 @@
 # 声音来源与运行
 
+片头进车时开始的电台短曲与山路探索配乐分开编排；拨弦信号通过带通滤波器模拟喇叭，失去信号时截断余音。
+
 0.22 的四段配乐由 ThreeAudio 按拍调度。村路、正厅、记忆各有一段留有空拍的拨弦旋律；纸人露头时收声，开始追逐才进入低音短句。设置里的配乐、雨声各有独立音量，服从总音量与静音。
 
 竖琴 D4 与低音提琴拨奏 D1 取自 Versilian Studios 的 VSCO 2 Community Edition。源文件为 Strings/Harp/KSHarp_D4_mf.wav 和 Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_D1_v1_rr1.wav。本地合并声道，转为 24 kHz 16 位 PCM，统一峰值。声音随游戏分发。[固定版本](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e) · [CC0 原文](vsco/LICENSE)
