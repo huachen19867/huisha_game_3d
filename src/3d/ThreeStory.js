@@ -391,14 +391,15 @@
             this.state.deductions[id] = true; this.save(); return { success: true, message: this.conclusionFor(id) };
         }
         truthSolved() { return ['school', 'hospital', 'crash'].every(id => this.state.deductions[id]); }
-        arrivalTask() {
-            return {
-                intro: copyText('story.arrivaltask.intro'),
-                letter: copyText('story.arrivaltask.letter'),
-                ledger: copyText('story.arrivaltask.ledger'),
-                keys: copyText('story.arrivaltask.keys'),
-                gate: copyText('story.arrivaltask.gate')
-            }[this.state.arrival];
+        arrivalTask(short=false) {
+            const s=this.state;
+            if(s.arrival==='home')return;
+            let phase=s.arrival;
+            if(phase==='ledger'){
+                if(s.clerkKnowsAddress)phase='address';
+                else if(!s.records.includes('car_envelope'))phase='letter';
+            }
+            return copyText((short?'story.headline.':'story.arrivaltask.')+phase);
         }
         advanceArrival(from, to) {
             if (this.state.arrival !== from) return false;
@@ -415,7 +416,7 @@
         }
         headline(pose) {
             const s=this.state;
-            if(this.arrivalTask()) return {intro:copyText('story.headline.intro'),letter:copyText('story.headline.letter'),ledger:copyText('story.headline.ledger'),keys:copyText('story.headline.keys'),gate:copyText('story.headline.gate')}[s.arrival];
+            if(s.arrival!=='home')return this.arrivalTask(true);
             if(s.departure) return this.objective();
             if (s.memory) {
                 if (s.memory === 'crash' && this.truthSolved()) return copyText('story.headline');
@@ -437,7 +438,7 @@
             return s.opened ? copyText('story.headline.19') : copyText('story.headline.20');
         }
         objective() {
-            if (this.arrivalTask()) return this.arrivalTask();
+            if (this.state.arrival!=='home') return this.arrivalTask();
             if(this.state.departure==='remember' && this.state.rememberPlace) return this.state.rememberPlace==='bridge'?copyText('story.objective'):copyText('story.objective.2');
             if (this.state.memory && ['wake', 'remember'].includes(this.state.departure)) return copyText('story.objective.3');
             if (this.state.memory) {
@@ -503,8 +504,11 @@
                 if(nearby[area]) return {text:nearby[area]};
             }
             if (['letter', 'ledger', 'keys'].includes(s.arrival) && s.records.includes('repair_order'))
-                return { text: copyText('workorder.keyHint') };
-            if (this.arrivalTask()) return { text: this.arrivalTask() };
+                return { text: copyText('workorder.keyHint'), record:'repair_order' };
+            if(s.arrival==='letter')return {text:copyText('arrival.windowHint')};
+            if(s.arrival==='keys' && s.records.includes('duty_book'))
+                return {text:this.arrivalTask(),record:'duty_book'};
+            if(s.arrival!=='home')return {text:this.arrivalTask()};
             if (this.state.memory) return this.memoryGuidance(stage);
             if (this.state.waterSolved && !this.state.photoFiled || this.state.courtyard && !this.state.calibrated) return { text: this.objective() };
             if (this.state.waterSolved) return { text: copyText('story.guidance.text') };

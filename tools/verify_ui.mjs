@@ -173,7 +173,9 @@ try {
     assert.equal(ui.scene.camera.position.y,1.6);
     ui.window.dispatchEvent(new ui.window.KeyboardEvent('keyup',{code:'KeyW'})); assert.ok(!movement.sprinting);
     movement.teleport(roadPose);
+    assert.doesNotMatch(ui.scene.story.headline(),/钥匙/);
     ui.key('KeyH'); assert.match(ui.$('reader-body').textContent,/按 B/);ui.key('KeyE');ui.key('KeyB'); ui.click('随身来信'); assert.equal(ui.$('reader-title').textContent,'随身来信');
+    assert.match(ui.scene.story.headline(),/周叔.*钥匙/);
     ui.key('KeyE'); assert.equal(ui.$('reader').open,false);
     const roadsideSave = ui.window.localStorage.getItem(saveKey);
     ui.destroy(); ui = await boot(roadsideSave,savedPreferences);
@@ -224,7 +226,11 @@ try {
     assert.equal(ui.scene.story.state.arrival,'home');
     ui.inspect('front_gate'); assert.ok(!ui.scene.story.state.closedDoors.includes('front_gate'));
     ui.destroy();ui=await boot(JSON.stringify({version:1,arrival:'letter',chapterEdition:2}),savedPreferences);
-    ui.$('begin').click();ui.inspect('clerk');ui.click('报家里的旧门牌：槐树巷十四号');ui.click('翻看登记簿');
+    ui.$('begin').click();ui.inspect('clerk');ui.click('报家里的旧门牌：槐树巷十四号');
+    assert.match(ui.scene.story.headline(),/登记簿/);ui.click('翻看登记簿');ui.key('KeyE');
+    ui.key('KeyH');ui.click('翻看手记里的《值班室换牌登记簿》');
+    assert.match(ui.$('reader-body').textContent,/槐树巷十四号　东街六号/);
+    ui.click('回到提示');ui.key('KeyE');ui.inspect('duty_book');
     assert.equal(ui.scene.story.state.arrival,'keys');
     assert.ok(!ui.scene.story.state.records.includes('car_envelope'),'giving the address does not inspect the pocket letter');
     ui.click('向周师傅领钥匙');ui.click('东街 6 号');ui.click('收好钥匙');

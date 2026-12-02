@@ -418,6 +418,12 @@ function returnMemory() {
 function guidance(stage = 0, backToLock = !!scene?.inspectionReturn) {
     const hint = story.guidance(stage,scene.playerSnapshot());
     const actions = [[copyText('memoryjournal.show.2'), () => journal(backToLock)], [backToLock ? inspectionLabel() : copyText('memoryjournal.show'), backToLock ? resumeInspection : close]];
+    if(hint.record){
+        const record=knownRecords().find(entry=>entry.id===hint.record);
+        if(record)actions.unshift([copyText('arrival.reviewEntry',record.title),()=>readRecord(record,[
+            [copyText('arrival.backToHint'),()=>guidance(stage,backToLock)]
+        ])]);
+    }
     if (hint.next) actions.push([hint.next, () => guidance(stage + 1, backToLock)]);
     open(copyText('main.guidance'), hint.text, actions, stage >= 2 ? copyText('main.guidance.2') : copyText('main.guidance.3'));
 }

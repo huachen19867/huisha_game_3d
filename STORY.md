@@ -4151,11 +4151,31 @@ E / 点击　〔1〕
 
 `story.arrivaltask.letter`
 
-去村口亮灯的窗口拿钥匙。想先看看妈的信，按 B 打开背包。
+车停在值班室旁边。去窗口问问刚才发生了什么。
 
 `story.arrivaltask.ledger`
 
-去路边亮灯的值班室，找周师傅问钥匙。他手边有换牌登记簿。
+妈在信里说钥匙放在周叔那儿。去值班室找他。
+
+`story.arrivaltask.address`
+
+周叔让你看窗口的换牌登记簿。左栏是旧门牌，右栏是新门牌。
+
+`story.headline.address`
+
+翻看窗口的换牌登记簿
+
+`arrival.windowHint`
+
+路边亮着灯的是值班窗口，可以直接过去说话。想先看看妈寄来的信，打开背包（键盘按 B），选「随身来信」。
+
+`arrival.reviewEntry`
+
+翻看手记里的《〔1〕》
+
+`arrival.backToHint`
+
+回到提示
 
 `story.arrivaltask.keys`
 
@@ -4171,11 +4191,11 @@ E / 点击　〔1〕
 
 `story.headline.letter`
 
-去村口值班室拿钥匙
+到亮灯的窗口问问
 
 `story.headline.ledger`
 
-找值班员
+找周叔问家门钥匙
 
 `story.headline.keys`
 
