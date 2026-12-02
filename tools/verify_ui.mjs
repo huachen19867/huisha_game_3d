@@ -598,6 +598,12 @@ try {
     ui.click('挂到门边的木钉上');assert.equal(JSON.parse(ui.window.localStorage.getItem(saveKey)).maskHung,true);
     assert.equal(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).state.maskHung,true);
     ui.inspect('paper_mask');ui.click('翻看背面');assert.doesNotMatch(ui.$('reader-actions').textContent,/挂到/);ui.key('KeyE');
+    ui.scene.story.state.wellRopeFreed=true;
+    ui.inspect('clerk');assert.doesNotMatch(ui.$('reader-actions').textContent,/跟周叔说说井边的事/);ui.key('KeyE');
+    ui.scene.story.state.wellFell=true;
+    ui.inspect('clerk');ui.click('跟周叔说说井边的事');assert.match(ui.$('reader-body').textContent,/没跑几步就摔了/);
+    assert.doesNotMatch(ui.$('reader-actions').textContent,/从哪儿跑出来/);
+    ui.click('「刚才是您扶的我吗？」');assert.match(ui.$('reader-body').textContent,/正厅的门槛/);ui.key('KeyE');
     ui.scene.story.state.wellEscaped=true;
     ui.scene.watch={phase:'lowering',time:4,hemTorn:true};
     ui.inspect('yard_well');assert.doesNotMatch(ui.$('reader-actions').textContent,/井沿上的红纸/);ui.key('KeyE');

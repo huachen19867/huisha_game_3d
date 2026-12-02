@@ -270,6 +270,7 @@ house.createArchitecture(); house.createProps(); await house.loadModels();
     assert.equal(well.phase,'fall');
     assert.ok(well.root.visible && cues.includes('stumble'));
     assert.equal(new game.ThreeStory(storage).state.position.z,-14.75);
+    assert.equal(new game.ThreeStory(storage).state.wellFell,true);
     for(let i=0;i<17;i++)well.update(.05);
     assert.ok(cues.includes('caught') && !well.root.visible);
     well.retry();assert.equal(well.phase,'chase');assert.ok(well.root.visible);

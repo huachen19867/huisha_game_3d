@@ -4,7 +4,7 @@
     const SAVE_KEY = 'huisha.3d.homecoming.v1';
     const symbols = [copyText('story.symbols'), copyText('story.symbols.2'), copyText('story.symbols.3'), copyText('story.symbols.4')];
     const freshState = () => ({ clerkKnowsAddress:false, clerkExplainedPost:false, askedAboutRoad:false, lookingForStrip:false, draftWindowClosed:false, stripNoteLeft:false, keyAtBooth:false, closedDoors: [], arrival: 'intro', chapterEdition: 2, basketDown:false, cellarOpen:false, filterClear:false, sumpDrained:false, oldCoffinLatch:false, gear: [], wardrobeOpen: false, chestOpen: false, cardiganPlace: 'chest', calibrated: false, offerings: [], coffinCordsAside: false, coffinOpen: false, photoFiled:false, busCalled: false, records: [], pinnedRecords: [], visitedAreas: [], wheels: [0, 0, 0], opened: false, portrait: false, portraitBackRead: false, ending: false,
-        uniformTaken:false, courtyard: false, crossedYard: false, wellEscaped:false, firstWellExit:null, wellScrapPlace:'rim', wellRopeFreed:false, bucketParked:false, wellGripOpen:false, maskHung:false, formJoined:false, buckets: [0, 0], waterSolved: false, departure: null, rememberPlace:null, position: null, lamp: 'altar', shielded: false,
+        uniformTaken:false, courtyard: false, crossedYard: false, wellEscaped:false, wellFell:false, firstWellExit:null, wellScrapPlace:'rim', wellRopeFreed:false, bucketParked:false, wellGripOpen:false, maskHung:false, formJoined:false, buckets: [0, 0], waterSolved: false, departure: null, rememberPlace:null, position: null, lamp: 'altar', shielded: false,
         memory: null, memoryReturn: null, phoneViews: [], documentViews: {}, fareTinOpen: false, familyLetterTaken:false, heightStripTaken: false, riceStage:'covered', porkOnRice:false, leakMuffled:false, stoveLit:false, schoolFormsCompared: false, legacySchoolSolved: false, reasoningRevision: 3, deductions: { school: false, hospital: false, crash: false }, drafts: {} });
     const validPose = pose => pose && [pose.x, pose.z, pose.yaw, pose.pitch].every(Number.isFinite);
     class ThreeStory {
@@ -151,6 +151,7 @@
                         if (place === 'carried' || place === 'booth') this.state.wellScrapPlace = place;
                     }
                     this.state.wellRopeFreed=this.state.wellEscaped || (this.state.opened && saved.wellRopeFreed===true);
+                    this.state.wellFell=this.state.wellRopeFreed && saved.wellFell===true;
                     this.state.wellGripOpen=this.state.opened && this.state.records.includes('well_grip') && saved.wellGripOpen===true;
                     this.state.bucketParked=this.state.wellEscaped && saved.bucketParked===true;
                     this.state.maskHung = this.state.crossedYard && this.state.records.includes('mask_strap') && saved.maskHung===true;

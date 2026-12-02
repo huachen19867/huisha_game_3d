@@ -243,6 +243,7 @@
             this.eyeBeforeFall=h.camera.position.clone();
             this.returnPose={x:0,z:-14.75,yaw:Math.PI,pitch:0};
             h.controls.clear();
+            h.story.state.wellFell=true;
             h.story.save(this.returnPose);
             h.onWatchEvent?.('stumble',0);
         }

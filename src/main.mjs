@@ -830,7 +830,7 @@ function inspectVillage(item) {
                 ]);
             }]);
         }
-        if(story.state.wellEscaped){
+        if(story.state.wellEscaped || story.state.wellFell){
             questions.push([copyText('well.booth.ask'),()=>talkAboutWell(item,returnToClerk,leave)]);
         }
         if(phase==='letter' || (phase==='ledger' && !story.state.clerkKnowsAddress)){
@@ -1034,12 +1034,16 @@ function talkAboutWell(item,back,leave) {
         }]);
     }
     choices.push([copyText('main.inspectvillage.13'),back],leave);
+    if(story.state.wellFell)choices.unshift([copyText('well.booth.askHelp'),()=>open(item.title,copyText('well.booth.replyHelp'),[
+        [copyText('main.inspectvillage.13'),back],leave
+    ])]);
     const exit=story.state.firstWellExit;
     if(exit)choices.unshift([copyText('well.exit.ask'),()=>open(item.title,copyText(wellExitCopy[exit].account),[
         [copyText('main.inspectvillage.13'),back],leave
     ])]);
     const witnessed=story.state.records.includes('well_doorway_call');
-    open(item.title,copyText(witnessed?'well.booth.glance':'well.booth.escaped'),choices);
+    const greeting=witnessed?'well.booth.glance':story.state.wellEscaped?'well.booth.escaped':'well.booth.fall';
+    open(item.title,copyText(greeting),choices);
 }
 function heldSkirtPaper(back,reverse=false){
     const stow=[copyText('well.scrap.stow'),back];
