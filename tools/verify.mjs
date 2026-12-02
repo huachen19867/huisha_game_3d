@@ -132,7 +132,7 @@ assert.match(story.guidance(2).text, /灯 · 人 · 门/, 'only the explicit ans
 story.record('letter'); assert.match(story.guidance().text, /红绳/);
 story.record('lock'); assert.match(story.guidance().text, /全家福/);
 story.record('coffin'); assert.doesNotMatch(story.guidance(1).text,/棺沿|修锁/);
-assert.match(story.guidance(1).text,/左边是灯/);
+assert.match(story.guidance(1).text,/画面左边的灯/);
 story.reset(); story.state.arrival = 'home';
 assert.equal(story.finish(), false, 'cannot finish through a closed door');
 for (const item of game.MAIN_HALL_MAP.interactables) story.record(item.id);

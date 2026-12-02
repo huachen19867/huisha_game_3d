@@ -558,9 +558,9 @@ function leaveInspection(restoreFocus = true) {
     if (restoreFocus) resumeWorld();
     save();
 }
-function rotateLock(index) {
+function rotateLock(index,direction=1) {
     if (scene.inspectionKind !== 'lock' || reader.open) return;
-    story.rotate(index); audio.latch(); scene.syncState(); updateLock();
+    story.rotate(index,direction); audio.latch(); scene.syncState(); updateLock();
 }
 function lock() {
     if (story.state.opened) { open(copyText('main.lock'), copyText('main.lock.2'), [[copyText('main.lock.3'), close]]); return; }
@@ -1511,7 +1511,7 @@ window.addEventListener('keydown', event => {
     } else if (scene.inspectionKind === 'water' && ['KeyF', 'KeyX', 'KeyP'].includes(event.code)) {
         event.preventDefault(); waterAction({ KeyF: 'fill', KeyX: 'empty', KeyP: 'pour' }[event.code]);
     } else if (scene.inspectionKind === 'lock' && /^(Digit|Numpad)[123]$/.test(event.code)) {
-        event.preventDefault(); rotateLock(Number(event.code.slice(-1)) - 1);
+        event.preventDefault(); rotateLock(Number(event.code.slice(-1)) - 1,event.shiftKey?-1:1);
     }
     if (event.code === 'KeyJ') { event.preventDefault(); journal(!!scene.inspectionReturn); }
     if (event.code === 'KeyM') { event.preventDefault(); showMap(); }
@@ -1663,6 +1663,10 @@ try {
         if (wheelPress && wheelPress.id !== event.pointerId) return;
         if (event.pointerType === 'mouse' && event.button !== 0) return;
         wheelPress = scene.inspectionReturn && !reader.open ? { x: event.clientX, y: event.clientY, originX:event.clientX, originY:event.clientY, dragged:false, id: event.pointerId } : null;
+        if(wheelPress && scene.inspectionKind==='lock'){
+            wheelPress.wheel=scene.pickWheel(event.clientX,event.clientY);
+            if(Number.isInteger(wheelPress.wheel))scene.renderer.domElement.setPointerCapture?.(event.pointerId);
+        }
         if (wheelPress && ['portrait', 'document'].includes(scene.inspectionKind)) {
             wheelPress.tear=scene.inspectionKind==='document' && scene.documents.grabTear(event.clientX,event.clientY);
             try { scene.renderer.domElement.setPointerCapture?.(event.pointerId); } catch (_) { /* release is also handled on the canvas */ }
@@ -1678,6 +1682,12 @@ try {
     });
     scene.renderer.domElement.addEventListener('pointerup', event => {
         const press = wheelPress;if(press?.id!==event.pointerId) return;wheelPress = null;
+        if(Number.isInteger(press.wheel) && scene.inspectionKind==='lock' && !reader.open){
+            const dy=event.clientY-press.originY,dx=event.clientX-press.originX;
+            if(Math.abs(dy)>=18 && Math.abs(dy)>Math.abs(dx)){
+                rotateLock(press.wheel,dy>0?1:-1);return;
+            }
+        }
         if(press.tear){
             scene.documents.slideTear(event.clientX,event.clientY);
             if(scene.documents.releaseTear() && !reader.open) joinDraft();

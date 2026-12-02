@@ -210,9 +210,9 @@
             if (!this.state.portrait) return false;
             this.state.portraitBackRead = true; this.record('portrait_back'); return true;
         }
-        rotate(index) {
+        rotate(index,direction=1) {
             if (this.state.opened || !Number.isInteger(index) || index < 0 || index > 2) return;
-            this.state.wheels[index] = (this.state.wheels[index] + 1) % symbols.length;
+            this.state.wheels[index] = (this.state.wheels[index] + (direction<0?-1:1) + symbols.length) % symbols.length;
             this.save();
         }
         unlock() {

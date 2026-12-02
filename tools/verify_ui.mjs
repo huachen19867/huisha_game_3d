@@ -371,7 +371,8 @@ try {
     assert.equal(ui.scene.doorMechanism.progress, 0, 'an incorrect UI attempt never starts a release');
     ui.key('KeyJ'); assert.equal(ui.$('reader-title').textContent, '随身手记');
     ui.click('回到字轮'); assert.equal(ui.$('reader').open, false); assert.equal(ui.scene.inspectionKind, 'lock');
-    for (const [index, turns] of [[0, 3], [1, 2], [2, 1]]) for (let i = 0; i < turns; i++) ui.document.querySelector(`[data-wheel="${index}"]`).click();
+    ui.key('Digit1',ui.window,{shiftKey:true});assert.equal(ui.scene.story.state.wheels[0],3);
+    for (const [index, turns] of [[1, 2], [2, 1]]) for (let i = 0; i < turns; i++) ui.document.querySelector(`[data-wheel="${index}"]`).click();
     ui.$('lock-attempt').click(); assert.equal(ui.scene.story.state.opened, true); assert.equal(ui.$('lock-inspector').hidden, true);
     assert.equal(ui.$('lock-photo').hidden,true);
     assert.equal(ui.scene.doorMechanism.progress, 0, 'successful UI activation arms the animation without snapping to the open pose');

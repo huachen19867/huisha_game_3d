@@ -688,7 +688,10 @@
             this.portrait.sync(immediate);
             this.wheels.forEach((wheel, i) => {
                 if (immediate) this.wheelTargets[i] = s.wheels[i] * Math.PI / 2;
-                else this.wheelTargets[i] += ((s.wheels[i] - this.wheelSymbols[i] + 4) % 4) * Math.PI / 2;
+                else {
+                    const steps=(s.wheels[i]-this.wheelSymbols[i]+4)%4;
+                    this.wheelTargets[i]+=(steps===3?-1:steps)*Math.PI/2;
+                }
                 this.wheelSymbols[i] = s.wheels[i];
                 if (immediate) wheel.rotation.x = this.wheelTargets[i];
             });
