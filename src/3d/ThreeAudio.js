@@ -14,6 +14,7 @@
     };
     class ThreeAudio {
         constructor() {
+            this.backgroundLevel = 1;
             this.muted = false; this.volume = 1; this.musicMix=.72;this.rainMix=.43; this.distance = 0; this.steps = 0; this.turns = 0; this.samples = new Map();
             this.morning = { surface: 'concrete', rain: 0, cutoff: 2500 };
             this.indoor = { surface: 'wood', rain: 0.04, cutoff: 650 };
@@ -26,6 +27,9 @@
                     if (!Audio) return;
                     this.context = new Audio();
                     this.gain = this.context.createGain(); this.gain.gain.value = 0.24 * this.volume; this.gain.connect(this.context.destination);
+                    this.background = this.context.createGain();
+                    this.background.gain.value = this.backgroundLevel;
+                    this.background.connect(this.gain);
                     const buffer = this.context.createBuffer(1, this.context.sampleRate * 3, this.context.sampleRate);
                     const samples = buffer.getChannelData(0);
                     for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
@@ -33,9 +37,9 @@
                     const rain = this.context.createBufferSource(); rain.buffer = buffer; rain.loop = true;
                     const filter = this.context.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 800;
                     const volume = this.context.createGain(); volume.gain.value = 0;
-                    rain.connect(filter); filter.connect(volume); volume.connect(this.gain); rain.start(); this.rain = rain;
+                    rain.connect(filter); filter.connect(volume); volume.connect(this.background); rain.start(); this.rain = rain;
                     this.rainFilter = filter; this.rainGain = volume; this.applySoundscape(true); this.loadSamples();
-                    this.musicBus=this.context.createGain();this.musicBus.gain.value=.78*this.musicMix;this.musicBus.connect(this.gain);
+                    this.musicBus=this.context.createGain();this.musicBus.gain.value=.78*this.musicMix;this.musicBus.connect(this.background);
                     this.loadInstruments();
                     this.musicClock=global.setInterval(()=>this.scheduleMusic(),100);
                 }
@@ -59,7 +63,7 @@
             const old=this.musicBus,now=this.context.currentTime;
             old.gain.setTargetAtTime(.0001,now,.10);
             global.setTimeout(()=>old.disconnect(),850);
-            this.musicBus=this.context.createGain();this.musicBus.gain.value=.78*this.musicMix;this.musicBus.connect(this.gain);
+            this.musicBus=this.context.createGain();this.musicBus.gain.value=.78*this.musicMix;this.musicBus.connect(this.background);
         }
         scheduleMusic() {
             const ctx=this.context,score=scores[this.scoreName];
@@ -211,6 +215,12 @@
         }
         pause() { this.context?.suspend()?.catch?.(() => {}); }
         resetPosition() { this.last = null; this.distance = 0; }
+        setRecordingAudible(audible) {
+            const level = audible ? .26 : 1;
+            if (this.backgroundLevel === level) return;
+            this.backgroundLevel = level;
+            this.background?.gain.setTargetAtTime(level,this.context.currentTime,audible ? .08 : .32);
+        }
         setMix(music,rain) {
             if(this.musicMix!==music){
                 this.musicMix=music;

@@ -1508,6 +1508,9 @@ function recordingState(){
 }
 $('phone-play').addEventListener('click',toggleRecording);
 for(const event of ['play','pause','ended'])recording.addEventListener(event,recordingState);
+recording.addEventListener('playing',()=>audio.setRecordingAudible(!recording.paused && !recording.ended));
+for(const event of ['waiting','pause','ended','error','emptied'])
+    recording.addEventListener(event,()=>audio.setRecordingAudible(false));
 function readPhonePage(){
     if (reader.open || scene.inspectionKind !== 'phone' || !story.readPhonePage(scene.phone.page)) return;
     audio.paper(); save(); scene.phone.draw(); updatePhone(); $('phone-reading').querySelector('details').open = true;
