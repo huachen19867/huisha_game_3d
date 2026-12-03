@@ -948,6 +948,7 @@ function inspectVillage(item) {
     }
     if (item.id === 'car_envelope') {pocketLetter();return true;}
     else if (item.id === 'duty_book') {
+        scene.beginSceneView('dutyBook');reader.classList.add('scene-caption');
         if(phase==='letter' || phase==='ledger')story.advanceArrival(phase,'keys');
         const actions = [[copyText('chapter-ui.household'),close]];
         if(story.state.records.includes('bridge_parking'))actions.push([copyText('bridge.readPlate'),()=>{
@@ -955,7 +956,7 @@ function inspectVillage(item) {
             readRecord(note,[[copyText('chapter-ui.household'),close]]);
         }]);
         if (story.state.arrival === 'keys') actions.unshift([copyText('main.inspectvillage.14'),()=>inspectVillage(game.WORLD_MAP.interactables.find(entry=>entry.id==='key_board'))]);
-        readRecord(presentRecord(item),actions); return true;
+        readRecord(presentRecord(item),actions.map(([label,act])=>[label,()=>{leaveInspection(false);act();}])); return true;
     }
     else if(item.id==='key_board' && story.state.keyAtBooth){
         open(item.title,copyText('clerk.onHook'),[[copyText('clerk.talk'),()=>inspectVillage(game.WORLD_MAP.interactables.find(entry=>entry.id==='clerk'))],[copyText('chapter-ui.household'),close]]);return true;

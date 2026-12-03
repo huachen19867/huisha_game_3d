@@ -198,17 +198,17 @@
         }
     }
 
-    function morningRegister(h) {
+    function dutyRegister(h) {
         const canvas=document.createElement('canvas');
         canvas.width=1024;canvas.height=660;
         const ctx=canvas.getContext('2d'), texture=new THREE.CanvasTexture(canvas);
         texture.colorSpace=THREE.SRGBColorSpace;
         texture.anisotropy=h.renderer.capabilities.getMaxAnisotropy();
         h.textures.push(texture);
-        const sheet=h.mesh('morning-duty-register',new THREE.PlaneGeometry(.69,.46),
+        const sheet=h.mesh('duty-register-pages',new THREE.PlaneGeometry(.69,.46),
             new THREE.MeshBasicMaterial({map:texture,toneMapped:false}),[2.99,1.081,21.1],'duty_book',undefined,false);
         sheet.rotation.set(-Math.PI/2,0,-Math.PI/2);
-        sheet.visible=false;
+
         let previous;
         return {
             sheet,
@@ -221,18 +221,26 @@
                 fold.addColorStop(0,'#d5c6a6');fold.addColorStop(.45,'#ac9a7c');fold.addColorStop(.52,'#bca98a');fold.addColorStop(1,'#d5c6a6');
                 ctx.fillStyle=fold;ctx.fillRect(481,0,61,660);
                 const columns=copyText('morning.columns').split('　');
-                for(const left of [27,542]){
-                    ctx.strokeStyle='#938b79';ctx.lineWidth=2;
-                    for(let row=0;row<9;row++)ctx.strokeRect(left,131+row*51,452,51);
-                    for(const x of [left+142,left+290]){ctx.beginPath();ctx.moveTo(x,131);ctx.lineTo(x,590);ctx.stroke();}
-                    ctx.fillStyle='#544e43';ctx.font='28px SimSun, serif';ctx.textAlign='center';
-                    columns.forEach((value,i)=>ctx.fillText(value,left+73+i*150,166));
-                }
-                ctx.font='34px SimSun, serif';ctx.fillText(copyText('morning.register'),253,95);
+                const left=542;
+                ctx.strokeStyle='#938b79';ctx.lineWidth=2;
+                for(let row=0;row<9;row++)ctx.strokeRect(left,131+row*51,452,51);
+                for(const x of [left+142,left+290]){ctx.beginPath();ctx.moveTo(x,131);ctx.lineTo(x,590);ctx.stroke();}
+                ctx.fillStyle='#544e43';ctx.font='28px SimSun, serif';ctx.textAlign='center';
+                columns.forEach((value,i)=>ctx.fillText(value,left+73+i*150,166));
+                ctx.font='34px SimSun, serif';ctx.fillText(copyText('morning.register'),768,95);
+                const [heading,...addresses]=copyText('housemap.duty_book.text','').split('\n\n')[0].split('\n');
+                ctx.fillStyle='#544e43';ctx.fillText(heading,251,95,445);
+                ctx.textAlign='left';ctx.font='34px KaiTi, serif';ctx.fillStyle='#38475c';
+                addresses.forEach((line,i)=>{
+                    const y=182+i*94;
+                    ctx.strokeRect(26,y-47,451,94);
+                    ctx.fillText(line,42,y+8,422);
+                });
+                ctx.textAlign='center';
                 if(issued || returned){
                     ctx.fillStyle='#38475c';ctx.font='32px KaiTi, serif';
-                    copyText('morning.entry').split('　').forEach((value,i)=>ctx.fillText(value,100+i*150,221));
-                    if(returned)ctx.fillText(copyText('morning.mark'),404,220);
+                    copyText('morning.entry').split('　').forEach((value,i)=>ctx.fillText(value,615+i*150,221));
+                    if(returned)ctx.fillText(copyText('morning.mark'),919,220);
                 }
                 texture.needsUpdate=true;
             }
@@ -337,8 +345,9 @@
         game.buildClerk(h);
         h.box('duty-canopy',[2.4,.15,3.4],[3.52,2.79,21],m.roof||m.darkWood);
         h.label('duty-sign',copyText('housemap.clerk_holdall.location'),[1.64,.42],[2.66,2.55,21],[0,-Math.PI/2,0],'duty_book');
-        if(h.renderer?.isWebGLRenderer)h.morningRegister=morningRegister(h);
-        h.nightLedger=h.label('open-ledger',copyText('villagelane.open-ledger'),[.69,.46],[2.99,1.079,21.1],[-Math.PI/2,0,Math.PI/2],'duty_book');
+        h.box('register-cover',[.478,.022,.708],[2.99,1.058,21.1],m.darkWood,'duty_book');
+        h.box('register-page-edges',[.46,.012,.69],[2.99,1.074,21.1],m.paper,'duty_book');
+        if(h.renderer?.isWebGLRenderer)h.dutyRegister=dutyRegister(h);
         const cabinet=new THREE.Group();
         cabinet.position.set(3.48,1.57,21.82); cabinet.rotation.y=-Math.PI/2; h.scene.add(cabinet);
         for (const x of [-.42,.42]) h.box('key-stand-foot',[.052,.23,.13],[x,-.42,0],m.wood,'key_board',cabinet);

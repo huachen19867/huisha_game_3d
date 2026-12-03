@@ -656,11 +656,7 @@
             const s = this.story.state;
             this.parkingNote.visible=s.records.includes('bridge_parking');
             this.parkingNote.rotation.z=(this.morning?-1:1)*Math.PI/2-.08;
-            this.nightLedger.visible=!this.morning;
-            if(this.morningRegister){
-                this.morningRegister.sheet.visible=!!this.morning;
-                if(this.morning)this.morningRegister.write(s.records.includes('key_board'),this.morning.returnedKey || s.keyAtBooth);
-            }
+            this.dutyRegister?.write(s.arrival==='gate' || (s.arrival==='home' && s.records.includes('key_board')),this.morning?.returnedKey || s.keyAtBooth);
             this.wiperInk.opacity = s.records.includes('glass_impression') ? 0.49 : 0.90;
             this.documents?.syncTear();
             game.syncStoreys(this,s,this.storeysReady && !immediate ? delta : undefined);this.storeysReady=true;
@@ -821,6 +817,14 @@
             this.frameInspection();
         }
         frameInspection() {
+            if(this.inspectionKind==='dutyBook'){
+                const distance=Math.max(.56,.79/this.camera.aspect);
+                this.camera.position.set(2.99-distance*.38,1.08+distance,21.10);
+                this.camera.lookAt(2.99,1.08,21.10);this.camera.fov=51;
+                const h=this.root.clientHeight || 720,w=this.root.clientWidth || h*this.camera.aspect;
+                this.camera.setViewOffset(w,h,0,h*.21,w,h);
+                this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld(true);return;
+            }
             if(this.inspectionKind==='keyBoard'){
                 const distance=Math.max(1.32,1.26/this.camera.aspect);
                 this.camera.position.set(3.40-distance,2.02,21.82);
