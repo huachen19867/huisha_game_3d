@@ -948,6 +948,7 @@ function inspectVillage(item) {
     }
     if (item.id === 'car_envelope') {pocketLetter();return true;}
     else if (item.id === 'duty_book') {
+        scene.dutyBookLoans=story.state.keyAtBooth || story.carried().includes('key');
         scene.beginSceneView('dutyBook');reader.classList.add('scene-caption');
         if(phase==='letter' || phase==='ledger')story.advanceArrival(phase,'keys');
         const actions = [[copyText('chapter-ui.household'),close]];
@@ -956,7 +957,20 @@ function inspectVillage(item) {
             readRecord(note,[[copyText('chapter-ui.household'),close]]);
         }]);
         if (story.state.arrival === 'keys') actions.unshift([copyText('main.inspectvillage.14'),()=>inspectVillage(game.WORLD_MAP.interactables.find(entry=>entry.id==='key_board'))]);
-        readRecord(presentRecord(item),actions.map(([label,act])=>[label,()=>{leaveInspection(false);act();}])); return true;
+        const record=presentRecord(item);
+        const [addresses,...loans]=record.text.split('\n\n');
+        const showPage=()=>{
+            const onLoans=scene.dutyBookLoans;
+            const switchPage=[copyText(onLoans?'ledger.showAddresses':'ledger.showLoans'),()=>{
+                scene.dutyBookLoans=!onLoans;
+                scene.frameInspection();
+                showPage();
+            }];
+            const exits=actions.map(([label,act])=>[label,()=>{leaveInspection(false);act();}]);
+            readRecord({...record,text:onLoans?loans.join('\n\n'):addresses},[switchPage,...exits]);
+            if(!onLoans)$('reader-body').firstElementChild?.classList.add('ledger-transcript');
+        };
+        showPage();return true;
     }
     else if(item.id==='key_board' && story.state.keyAtBooth){
         open(item.title,copyText('clerk.onHook'),[[copyText('clerk.talk'),()=>inspectVillage(game.WORLD_MAP.interactables.find(entry=>entry.id==='clerk'))],[copyText('chapter-ui.household'),close]]);return true;

@@ -818,9 +818,10 @@
         }
         frameInspection() {
             if(this.inspectionKind==='dutyBook'){
-                const distance=Math.max(.56,.79/this.camera.aspect);
-                this.camera.position.set(2.99-distance*.38,1.08+distance,21.10);
-                this.camera.lookAt(2.99,1.08,21.10);this.camera.fov=51;
+                const distance=Math.max(.86,.39/this.camera.aspect);
+                const z=21.10+(this.dutyBookLoans ? .1725 : -.1725);
+                this.camera.position.set(2.99-distance*.38,1.08+distance,z);
+                this.camera.lookAt(2.99,1.08,z);this.camera.fov=51;
                 const h=this.root.clientHeight || 720,w=this.root.clientWidth || h*this.camera.aspect;
                 this.camera.setViewOffset(w,h,0,h*.21,w,h);
                 this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld(true);return;

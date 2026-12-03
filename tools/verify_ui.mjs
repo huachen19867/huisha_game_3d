@@ -232,6 +232,8 @@ try {
     assert.match(ui.$('reader-body').textContent,/槐树巷十四号　东街六号/);
     ui.click('回到提示');ui.key('KeyE');ui.inspect('duty_book');
     assert.equal(ui.scene.story.state.arrival,'keys');
+    ui.click('看借还页');assert.match(ui.$('reader-body').textContent,/签名/);
+    ui.click('看换牌页');assert.match(ui.$('reader-body').textContent,/槐树巷十四号　东街六号/);
     assert.ok(!ui.scene.story.state.records.includes('car_envelope'),'giving the address does not inspect the pocket letter');
     ui.click('向周师傅领钥匙');ui.click('东街 6 号');ui.click('收好钥匙');
     ui.inspect('front_gate');ui.click('蹲下看看那道白印');assert.doesNotMatch(ui.$('reader-body').textContent,/周二|回执/);

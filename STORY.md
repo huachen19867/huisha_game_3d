@@ -278,6 +278,14 @@ E 或左键查看，E 或点击空白返回。B 背包，H 提示。
 
 簿子右边是领用人签名和日期。〔1〕
 
+`ledger.showLoans`
+
+看借还页
+
+`ledger.showAddresses`
+
+看换牌页
+
 `housemap.key_board.title`
 
 值班室里的钥匙架
