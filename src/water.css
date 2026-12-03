@@ -52,3 +52,4 @@ body:has(#water-inspector:not([hidden])):has(#acquisitions:not(:empty)) #water-i
     background:url('../assets/art/well-crank.webp') center top / 100% 200% no-repeat;
 }
 .well-grip-photo[data-inside="true"] { background-position:center bottom; }
+#reader.scene-caption #acquisitions:not(:empty){position:static;width:fit-content;margin:8px 0 0 auto}

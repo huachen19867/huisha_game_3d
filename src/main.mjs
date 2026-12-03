@@ -769,6 +769,8 @@ function ending(choice, memoryPlace, heat) {
 function issueGateKey() {
     const phase = story.state.arrival;
     if (!['letter', 'ledger', 'keys'].includes(phase)) return;
+    if(scene.inspectionKind!=='keyBoard')scene.beginSceneView('keyBoard');
+    reader.classList.add('scene-caption');scene.keyHandoff=0;
     story.record('key_board');
     story.advanceArrival(phase, 'gate');
     scene.syncState();
@@ -960,11 +962,13 @@ function inspectVillage(item) {
         open(item.title,copyText('main.inspectvillage.19'),[[copyText('chapter-ui.household'),close]]); return true;
     }
     else if (item.id === 'key_board' && phase === 'keys') {
+        if(scene.inspectionKind!=='keyBoard')scene.beginSceneView('keyBoard');
+        reader.classList.add('scene-caption');
         const choose = number => {
             if (number === 6) {
                 issueGateKey();
             } else {
-                open(copyText('main.inspectvillage.23'), copyText(story.state.clerkKnowsAddress?'main.inspectvillage.24':'clerk.checkNumber'), [[copyText('main.inspectvillage.25'),()=>inspectVillage(game.WORLD_MAP.interactables.find(entry=>entry.id==='duty_book'))],[copyText('main.inspectvillage.26'), () => inspectVillage(item)], [copyText('main.inspectvillage.11'), close]]);
+                open(copyText('main.inspectvillage.23'), copyText(story.state.clerkKnowsAddress?'main.inspectvillage.24':'clerk.checkNumber'), [[copyText('main.inspectvillage.25'),()=>{leaveInspection(false);inspectVillage(game.WORLD_MAP.interactables.find(entry=>entry.id==='duty_book'));}],[copyText('main.inspectvillage.26'), () => inspectVillage(item)], [copyText('main.inspectvillage.11'), close]]);
             }
         };
         open(item.title, item.text + copyText('main.inspectvillage.27'), [9,6,16].map(n => [copyText('main.inspectvillage.28', n), () => choose(n)]));

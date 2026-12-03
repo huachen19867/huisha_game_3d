@@ -69,7 +69,7 @@ async function boot(saved, preferences) {
                         this.outsideLight = { intensity: 4 }; this.doorMechanism = new game.ThreeDoorMechanism(this); this.doorMechanism.build();
                         this.courtyard = new game.ThreeCourtyard(this); this.courtyard.build(); this.wheels = [];
                         const crash = new THREE.Group(); crash.position.set(...[game.MEMORIES.crash.center[0], 0, game.MEMORIES.crash.center[1]]);
-                        this.gateChalk=new THREE.Object3D();this.scene.add(this.gateChalk);
+                        this.houseKey=new THREE.Group();this.gateChalk=new THREE.Object3D();this.scene.add(this.gateChalk);
                         this.crashWagon=new THREE.Group();crash.add(this.crashWagon);
                         crash.userData.memorySpace = 'crash'; this.scene.add(crash); this.phone = new game.ThreePhone(this); this.phone.build(crash);
                         const school = new THREE.Group(); school.position.x = game.MEMORIES.school.center[0]; school.userData.memorySpace = 'school'; this.scene.add(school);

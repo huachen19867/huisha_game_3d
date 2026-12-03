@@ -702,7 +702,13 @@
             this.swingLeaf('front_gate',this.frontHinge,this.frontDoorSpec,s.arrival==='home',delta,immediate);
             this.repairNote.visible=s.stripNoteLeft;
             this.heightStrip.visible = !s.heightStripTaken;
-            this.houseKey.visible = this.morning?.returnedKey || s.keyAtBooth || s.arrival !== 'gate' && !(s.arrival === 'home' && s.records.includes('key_board'));
+            if(this.keyHandoff!=null){
+                this.keyHandoff=this.reducedMotion?.matches?1:Math.min(1,this.keyHandoff+delta/1.10);
+                const t=this.keyHandoff,forward=THREE.MathUtils.smoothstep(t,.22,.88),down=THREE.MathUtils.smoothstep(t,.48,1);
+                this.houseKey.position.set(.13*forward,.01+.088*THREE.MathUtils.smoothstep(t,0,.25)-.59*down,.094+.59*forward);
+                this.houseKey.rotation.x=-1.54*down;
+                this.houseKey.visible=true;
+            }else this.houseKey.visible = this.morning?.returnedKey || s.keyAtBooth || s.arrival !== 'gate' && !(s.arrival === 'home' && s.records.includes('key_board'));
             this.portrait.sync(immediate);
             this.wheels.forEach((wheel, i) => {
                 if (immediate) this.wheelTargets[i] = s.wheels[i] * Math.PI / 2;
@@ -800,6 +806,14 @@
             this.frameInspection();
         }
         frameInspection() {
+            if(this.inspectionKind==='keyBoard'){
+                const distance=Math.max(1.32,1.26/this.camera.aspect);
+                this.camera.position.set(3.40-distance,2.02,21.82);
+                this.camera.lookAt(3.40,1.34,21.82);this.camera.fov=51;
+                const h=this.root.clientHeight || 720,w=this.root.clientWidth || h*this.camera.aspect;
+                this.camera.setViewOffset(w,h,0,h*.16,w,h);
+                this.camera.updateProjectionMatrix();return;
+            }
             if(this.inspectionKind==='benchWeight'){
                 const p=this.spareWeight.position;
                 this.camera.position.set(p.x+.70,1.56,p.z+.12);
@@ -862,6 +876,10 @@
                 this.scene.background=this.nightSky || this.morning.background;
                 if(this.morning.fog)this.scene.fog.color.copy(this.morning.fog);
                 this.morning=null;
+            }
+            if(this.keyHandoff!=null){
+                this.keyHandoff=null;
+                this.houseKey.position.set(0,.01,.094);this.houseKey.rotation.x=0;
             }
             if(this.inspectionKind==='benchWeight'){
                 this.spareWeight.position.y=1.12;this.spareWeight.rotation.z=0;
