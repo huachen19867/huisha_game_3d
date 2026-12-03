@@ -59,3 +59,7 @@ body:has(#reader.scene-caption[open]) #hud{visibility:hidden}
 #skip-well{position:absolute;right:3vw;top:8px;pointer-events:auto}
 body:has(#well-film:not([hidden])) :is(#hud,#acquisitions){visibility:hidden}
 @media(max-width:620px){.drive-dialog #drive-caption{font-size:15px}}
+
+.clerk-topics{flex-basis:100%}
+.clerk-topics summary{cursor:pointer;padding:12px 0;color:var(--paper);font-size:14px}
+.clerk-topics button{margin:0 6px 6px 0}

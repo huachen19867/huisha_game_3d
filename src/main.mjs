@@ -862,9 +862,11 @@ function inspectVillage(item) {
             }
             open(item.title,answer,[...actions,back,leave]);
         }];
-        const questions=[];
+        const questions=[],leads=[];
+        const addLead=(source,action,answered)=>leads.push({action,order:records.lastIndexOf(source),answered:records.includes(answered)});
+
         if(story.state.phoneViews.includes('recording')){
-            questions.push([copyText('bridge.askRing'),()=>{
+            addLead('crash_phone',[copyText('bridge.askRing'),()=>{
                 const account=game.WORLD_MAP.interactables.find(entry=>entry.id==='clerk_single_ring');
                 const back=[copyText('main.inspectvillage.13'),returnToClerk];
                 const actions=[back,leave];
@@ -872,15 +874,15 @@ function inspectVillage(item) {
                     actions.unshift([copyText('bridge.askBoothTime'),()=>open(item.title,copyText('bridge.boothTime'),[askRoad,back,leave])]);
                 }
                 story.record(account.id);readRecord(account,actions);
-            }]);
+            }],'clerk_single_ring');
         }
         if (story.hasDocumentFace('hospital_plan', 'back')) {
-            questions.push([copyText('clinic.askClerk'), () => {
+            addLead('hospital_plan',[copyText('clinic.askClerk'), () => {
                 const back = [copyText('main.inspectvillage.13'), returnToClerk];
                 open(copyText('clinic.pickupTitle'), copyText('clinic.pickup'), [
                     [copyText('clinic.askHandoff'), () => discuss('clinic_handoff')], back, leave
                 ]);
-            }]);
+            }],'clinic_handoff');
         }
         if(story.state.wellEscaped || story.state.wellFell){
             questions.push([copyText('well.booth.ask'),()=>talkAboutWell(item,returnToClerk,leave)]);
@@ -907,27 +909,38 @@ function inspectVillage(item) {
             }]);
         }
         questions.push(askRoad,[copyText('workorder.read'),inspectWorkOrder]);
-        if(records.includes('wagon_handle'))questions.push([copyText('arrival.ask'),()=>{
+        if(records.includes('wagon_handle'))addLead('wagon_handle',[copyText('arrival.ask'),()=>{
             const witness=game.WORLD_MAP.interactables.find(entry=>entry.id==='clerk_arrival');
             story.record(witness.id);
             readRecord(witness,[[copyText('main.inspectvillage.13'),returnToClerk],leave]);
-        }]);
-        if(records.includes('car_front'))questions.push([copyText('bridge.mentionFront'),()=>{
+        }],'clerk_arrival');
+        if(records.includes('car_front'))addLead('car_front',[copyText('bridge.mentionFront'),()=>{
             open(item.title,copyText('bridge.frontReply'),[askRoad,[copyText('main.inspectvillage.13'),returnToClerk],leave]);
         }]);
-        if(records.includes('glass_impression'))questions.push([copyText('bridge.showInk'),()=>{
+        if(records.includes('glass_impression'))addLead('glass_impression',[copyText('bridge.showInk'),()=>{
             open(item.title,copyText('bridge.inkReply'),[askRoad,[copyText('main.inspectvillage.13'),returnToClerk],leave]);
             $('reader-body').prepend(inkStudy());
         }]);
         if(story.state.records.includes('car_envelope') && story.state.clerkExplainedPost){
-            questions.push([copyText('post.askOldKey'),()=>discuss('clerk_old_key')]);
+            addLead('car_envelope',[copyText('post.askOldKey'),()=>discuss('clerk_old_key')],'clerk_old_key');
         }
         if(story.state.records.includes('wardrobe') && !story.state.wardrobeOpen)questions.push([copyText('clerk.workshop.ask'),()=>{
             open(item.title,copyText('clerk.workshop.answer'),[[copyText('main.inspectvillage.13'),returnToClerk],leave]);
         }]);
-        if(story.state.coffinOpen || story.state.records.includes('coffin'))questions.push([copyText('main.inspectvillage.15'),()=>discuss('clerk_holdall')]);
-        if(story.state.records.includes('uniform_cuff'))questions.push([copyText('main.inspectvillage.16'),()=>discuss('clerk_cuff')]);
-        open(item.title,after,[...questions,leave]);return true;
+        if(story.state.coffinOpen || story.state.records.includes('coffin'))addLead('coffin',[copyText('main.inspectvillage.15'),()=>discuss('clerk_holdall')],'clerk_holdall');
+        if(story.state.records.includes('uniform_cuff'))addLead('uniform_cuff',[copyText('main.inspectvillage.16'),()=>discuss('clerk_cuff')],'clerk_cuff');
+        leads.sort((a,b)=>b.order-a.order);
+        const fresh=leads.filter(topic=>!topic.answered).map(topic=>topic.action);
+        const previous=leads.filter(topic=>topic.answered).map(topic=>topic.action);
+        const topics=phase==='home'?[...fresh,...questions,...previous]:[...questions,...fresh,...previous];
+        open(item.title,after,[...topics,leave]);
+        if(topics.length>5){
+            const actions=$('reader-actions'),buttons=[...actions.children];
+            const more=document.createElement('details'),label=document.createElement('summary');
+            more.className='clerk-topics';label.textContent=copyText('clerk.moreTopics',topics.length-4);
+            more.append(label,...buttons.slice(4,-1));actions.insertBefore(more,buttons.at(-1));
+        }
+        return true;
     }
     if (item.id === 'car_envelope') {pocketLetter();return true;}
     else if (item.id === 'duty_book') {
