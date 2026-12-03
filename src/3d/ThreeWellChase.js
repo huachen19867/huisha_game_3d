@@ -95,9 +95,21 @@
                 sheet.computeVertexNormals();
                 part(back?'back-of-paper-veil':'effigy-painted-face',sheet,face,this.head);
             }
+            const trouserPaper=print.clone();
+            trouserPaper.color.setHex(0x604b47);
+            trouserPaper.flatShading=false;
             this.feet=[-1,1].map(side=>{
                 const leg=new T.Group();leg.position.set(side*.12,.38,0);this.root.add(leg);
-                const shin=part('paper-trouser-leg',new T.CylinderGeometry(.060,.075,.31,6),black,leg);shin.position.y=-.15;
+                const trouser=shell([[.066,-.315],[.073,-.306],[.078,-.265],[.066,-.176],[.079,-.08],[.083,.02]],24);
+                const pleats=trouser.attributes.position;
+                for(let j=0;j<pleats.count;j++){
+                    const x=pleats.getX(j),z=pleats.getZ(j),y=pleats.getY(j);
+                    const angle=Math.atan2(x,z);
+                    const fold=1+.10*Math.cos(6*angle+3*y);
+                    pleats.setXYZ(j,x*fold,y+.007*Math.sin(3*angle),z*fold*.86);
+                }
+                trouser.computeVertexNormals();
+                part('paper-trouser-leg',printed(trouser,.32,.913,.50,.982),trouserPaper,leg);
                 // A folded sole, narrow heel and turned-up toe remain visible beneath the robe.
                 const outline=new T.Shape();
                 outline.moveTo(-.042,-.084);outline.lineTo(.042,-.084);
@@ -116,7 +128,21 @@
                     geo.computeVertexNormals();
                     part(name,geo,mat,leg).position.y=y;
                 };
-                shoePart('folded-paper-shoe',.048,black,-.314);
+                // Wrap the floral paper over a raised instep and taper it to the turned toe.
+                const last=[[-.083,.037,.045],[-.057,.052,.073],[-.014,.060,.095],
+                    [.034,.065,.083],[.084,.064,.062],[.122,.055,.046],[.156,.038,.036],[.179,.006,.023]];
+                const upper=new T.PlaneGeometry(1,1,12,last.length-1);
+                const top=upper.attributes.position;
+                last.forEach(([z,halfWidth,height],row)=>{
+                    for(let col=0;col<=12;col++){
+                        const angle=(col/12-.5)*Math.PI;
+                        top.setXYZ(row*13+col,halfWidth*Math.sin(angle),
+                            -.355+.04*smooth(z,.093,.183)+height*Math.cos(angle),z);
+                    }
+                });
+                upper.computeVertexNormals();
+                part('floral-paper-shoe',printed(upper,.343,.486,.49,.69),print,leg);
+                shoePart('folded-paper-shoe',.009,black,-.353);
                 shoePart('layered-paper-sole',.015,paper,-.362);
                 return leg;
             });
