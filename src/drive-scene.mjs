@@ -120,7 +120,8 @@ export function drivingScene(house) {
     const car=house.villageCar.clone();
     car.name='film-wagon'; film.add(car);
     // SpotLight.clone creates an unattached target. Aim each headlamp from its own axle.
-    for(const lamp of car.children.filter(o=>o.isSpotLight)){
+    const headlamps=car.children.filter(o=>o.isSpotLight);
+    for(const lamp of headlamps){
         lamp.target.position.set(lamp.position.x*1.9,.06,-21);
         lamp.distance=46;lamp.angle=.49;lamp.intensity=126;lamp.decay=1.25;car.add(lamp.target);
     }
@@ -215,12 +216,15 @@ export function drivingScene(house) {
             const rush=smooth(t,scare,impact);
             figure.visible=t>cut-.45 && t<impact;
             figure.position.set(laneX(strikeZ)+1.05,.025,strikeZ-2.3);
-            const hit=reduced?0:smooth(t,impact-.45,impact-.06);
-            contact.set(-.39,-.19,-.85);car.localToWorld(contact);
+            const hit=reduced?0:smooth(t,impact-.49,impact-.15);
+            contact.set(-.40,-.17,-.76);car.localToWorld(contact);
             figure.position.lerp(contact,hit);
             figure.rotation.set(.04*rush,car.rotation.y*hit,.07*rush);
             if(head){head.rotation.y=-.85*(1-smooth(t,scare-.45,scare+.24));head.rotation.z=-.018-.026*rush;}
-            flash.position.set(car.position.x-.36,1.32,z-.29);flash.intensity=.30+1.55*rush;
+            // The near face passes above the beams. A little reflected cabin light keeps the ink legible.
+            for(const lamp of headlamps)lamp.intensity=126-86*rush;
+            flash.position.set(-.70,1.38,-.30);car.localToWorld(flash.position);
+            flash.intensity=.30+.57*rush;
             if(reduced && t<inside){
                 eye.set(-3.0,1.34,4.9);target.set(0,.87,-1.35);
             }else if(t<5.65){

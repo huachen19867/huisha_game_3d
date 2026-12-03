@@ -50,7 +50,7 @@ Photorealistic horizontal 3:2 game item inspection photograph for a Chinese rura
 
 ## 0.22.5 雨夜行车片头
 
-[雨夜行车](cinematics/rain-drive.mp4) 是本项目逐帧渲染的四十秒短片，1280 × 720，24 帧/秒，H.264。镜头使用游戏里的旅行车、路旁村屋、桥边的纸扎人和值班室。驾驶位叠加既有挡风玻璃图中的仪表台与后视镜，贴窗的一瞬使用已有的纸脸近景。画面单独编码，游戏按影片播放位置从 [STORY.md](../STORY.md#雨夜驾驶片头) 取字幕，并播放收音机、雨刷和刹车声。
+[雨夜行车](cinematics/rain-drive.mp4) 是本项目逐帧渲染的四十秒短片，1280 × 720，24 帧/秒，H.264。镜头使用游戏里的旅行车、路旁村屋、桥边的纸扎人和值班室。驾驶位叠加既有挡风玻璃图中的仪表台与后视镜，贴窗的一瞬直接拍摄井边纸人的立体纸脸，车灯照过衣摆后由车内反光照出面部折痕。画面单独编码，游戏按影片播放位置从 [STORY.md](../STORY.md#雨夜驾驶片头) 取字幕，并播放收音机、雨刷和刹车声。
 
 本地启动游戏后，可用 [渲染脚本](../tools/render_drive.mjs) 从 [行车场景](../src/drive-scene.mjs) 和 [驾驶室前景](../src/drive-glass.mjs) 重制影片。脚本需要 Playwright、Chromium 及带 libopenh264 编码器的 FFmpeg。
 
