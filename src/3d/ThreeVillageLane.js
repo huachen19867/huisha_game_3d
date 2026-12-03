@@ -344,9 +344,11 @@
         for (const x of [-.42,.42]) h.box('key-stand-foot',[.052,.23,.13],[x,-.42,0],m.wood,'key_board',cabinet);
         h.box('key-board',[1.06,.65,.09],[0,0,0],m.darkWood,'key_board',cabinet);
         h.label('key-sign',copyText('villagelane.key-sign'),[.74,.13],[0,.21,.051],[0,0,0],'key_board',cabinet);
+        h.boardKeys=new Map();
         for (let i=0;i<3;i++) {
             const x=(i-1)*.31, number=[9,6,16][i], key=new THREE.Group();
             key.position.set(x,.01,.094); cabinet.add(key);
+            h.boardKeys.set(number,key);
             if (number===6) h.houseKey=key;
             h.mesh('key-ring',new THREE.TorusGeometry(.039,.007,8,20),m.brass,[0,0,0],'key_board',key);
             h.box('key-shaft',[.018,.101,.011],[-.018,-.078,.003],m.brass,'key_board',key).rotation.z=-.16;

@@ -116,7 +116,9 @@ function resumeWorld() {
     }
     restoreMouse = false;
 }
+let chooseBoardKey=null;
 function open(title, text, actions = [], eyebrow = copyText('main.open')) {
+    chooseBoardKey=null;
     if(!recording.paused)recording.pause();
     listeningSite=null;
     $('arrival-controls').hidden=true;
@@ -972,6 +974,7 @@ function inspectVillage(item) {
             }
         };
         open(item.title, item.text + copyText('main.inspectvillage.27'), [9,6,16].map(n => [copyText('main.inspectvillage.28', n), () => choose(n)]));
+        chooseBoardKey=choose;
         return true;
     } else if (item.id === 'front_gate' && phase === 'gate') {
         const enter = lookingForStrip => {
@@ -1404,12 +1407,29 @@ function pause() {
 }
 $('reader-close').addEventListener('click', close);
 reader.addEventListener('close',()=>{ if(!reader.open) document.body.append(noticeHost); });
-let blankPress=false;
+let blankPress=false,pressedBoardKey=null;
 function blankReader(e) {
     return [reader,$('reader-body'),$('reader-actions')].includes(e.target);
 }
-reader.addEventListener('pointerdown',e=>{blankPress=e.button===0 && blankReader(e);});
-reader.addEventListener('click',e=>{if(blankPress && blankReader(e)) close();blankPress=false;});
+function boardKeyAt(event){
+    if(!chooseBoardKey || event.target!==reader)return null;
+    const rect=reader.getBoundingClientRect();
+    if(event.clientX>=rect.left && event.clientX<=rect.right && event.clientY>=rect.top && event.clientY<=rect.bottom)return null;
+    return scene.pickBoardKey(event.clientX,event.clientY);
+}
+reader.addEventListener('pointerdown',e=>{
+    blankPress=e.isPrimary!==false && e.button===0 && blankReader(e);
+    pressedBoardKey=blankPress?boardKeyAt(e):null;
+});
+reader.addEventListener('pointercancel',()=>{blankPress=false;pressedBoardKey=null;});
+reader.addEventListener('click',e=>{
+    if(blankPress && blankReader(e)){
+        const number=boardKeyAt(e);
+        if(number!==null && number===pressedBoardKey)chooseBoardKey(number);
+        else if(number===null && pressedBoardKey===null)close();
+    }
+    blankPress=false;pressedBoardKey=null;
+});
 reader.addEventListener('cancel', event => { event.preventDefault(); close(); });
 function enterWorld() {
     mode = 'game'; $('hud').hidden = false;

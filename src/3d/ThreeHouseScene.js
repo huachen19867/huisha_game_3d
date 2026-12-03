@@ -786,6 +786,21 @@
             this.inspectionKind = 'document'; this.controls.clear();
             if (entering) this.documents.begin(id); else this.documents.frame();
         }
+        pickBoardKey(clientX,clientY) {
+            const rect=this.renderer.domElement.getBoundingClientRect();
+            // Each tag and its brass key share a finger-sized target. Adjacent hooks never compete on draw order.
+            let nearest=null,best=Infinity;
+            for(const [number,key] of this.boardKeys){
+                const p=key.localToWorld(new THREE.Vector3(.018,-.055,.014)).project(this.camera);
+                const dx=clientX-(rect.left+(1+p.x)*rect.width/2);
+                const dy=clientY-(rect.top+(1-p.y)*rect.height/2);
+                const edge=key.localToWorld(new THREE.Vector3(.118,-.055,.014)).project(this.camera);
+                const radius=Math.max(23,Math.abs(edge.x-p.x)*rect.width/2);
+                const distance=Math.hypot(dx,dy);
+                if(distance<=radius && distance<best){nearest=number;best=distance;}
+            }
+            return nearest;
+        }
         beginSceneView(kind) {
             this.inspectionReturn=this.controls.snapshot();
             this.inspectionFov=this.camera.fov;
@@ -812,7 +827,7 @@
                 this.camera.lookAt(3.40,1.34,21.82);this.camera.fov=51;
                 const h=this.root.clientHeight || 720,w=this.root.clientWidth || h*this.camera.aspect;
                 this.camera.setViewOffset(w,h,0,h*.16,w,h);
-                this.camera.updateProjectionMatrix();return;
+                this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld(true);return;
             }
             if(this.inspectionKind==='benchWeight'){
                 const p=this.spareWeight.position;
