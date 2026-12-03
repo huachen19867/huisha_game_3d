@@ -863,6 +863,17 @@ function inspectVillage(item) {
             open(item.title,answer,[...actions,back,leave]);
         }];
         const questions=[];
+        if(story.state.phoneViews.includes('recording')){
+            questions.push([copyText('bridge.askRing'),()=>{
+                const account=game.WORLD_MAP.interactables.find(entry=>entry.id==='clerk_single_ring');
+                const back=[copyText('main.inspectvillage.13'),returnToClerk];
+                const actions=[back,leave];
+                if(story.state.phoneViews.includes('calls')){
+                    actions.unshift([copyText('bridge.askBoothTime'),()=>open(item.title,copyText('bridge.boothTime'),[askRoad,back,leave])]);
+                }
+                story.record(account.id);readRecord(account,actions);
+            }]);
+        }
         if (story.hasDocumentFace('hospital_plan', 'back')) {
             questions.push([copyText('clinic.askClerk'), () => {
                 const back = [copyText('main.inspectvillage.13'), returnToClerk];

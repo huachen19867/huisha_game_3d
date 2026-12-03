@@ -796,7 +796,11 @@ try {
     ui.click('留在现场回看');assert.deepEqual({...ui.scene.controls.snapshot()},nightPose);assert.ok(!ui.scene.morning && ui.scene.courtyard.boothScrap.visible);
     ui.inspect('clerk');ui.click('这封信是谁寄的？');ui.click('接过寄件底单');ui.click('告辞');
     ui.inspect('road_exit');ui.click('坐车下山');assert.doesNotMatch(ui.$('reader-body').textContent,/我给周叔发了条短信/);
-    ui.click('留在现场回看');ui.inspect('clerk');ui.click('问周叔替妈取药的事');
+    ui.click('留在现场回看');ui.inspect('clerk');ui.click('问周叔，妈怎么知道我到石桥了');
+    assert.match(ui.$('reader-body').textContent,/多拿一双筷子/);
+    assert.ok(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).state.records.includes('clerk_single_ring'));
+    ui.click('问今晚九点十二分，家里电话响没响');assert.match(ui.$('reader-body').textContent,/在这儿值班/);
+    ui.click('告辞');ui.inspect('clerk');ui.click('问周叔替妈取药的事');
     assert.ok(!ui.scene.story.state.records.includes('clinic_handoff'));ui.click('问他把药给了谁');
     assert.match(ui.$('reader-body').textContent,/她自己来拿/);
     assert.ok(new ui.window.Huisha3D.ThreeStory(ui.window.localStorage).state.records.includes('clinic_handoff'));

@@ -26,7 +26,7 @@
                 const container = document.getElementById('reader-body');
                 const originals=[...definition.records];
                 if (id === 'hospital') originals.push('hospital_fare');
-                if (id === 'crash') originals.push('bridge_driver_time');
+                if (id === 'crash') originals.push('bridge_driver_time','clerk_single_ring');
                 if(id==='school' && this.story.hasDocumentFace('school_draft','front')) originals.push('school_draft');
                 for (const record of this.knownRecords().filter(record => originals.includes(record.id))) {
                     const detail = document.createElement('details'), summary = document.createElement('summary'), text = document.createElement('p');
