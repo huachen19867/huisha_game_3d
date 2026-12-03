@@ -1474,7 +1474,7 @@ function startDrive() {
     stopDrive = playDrive(scene, $('drive-film'), $('drive-glass'), $('drive-caption'), leaveDrive, {
         start:()=>audio.startEngine(), inside:()=>audio.enterCabin(), wiper:()=>audio.noiseBurst(.19,.052,920,'bandpass'),
         cut:()=>audio.silenceRadio(), brake:()=>audio.brake(),
-        impact:()=>{audio.stopEngine();audio.noiseBurst(.085,.31,620);audio.paper();}
+        impact:()=>audio.driveImpact(), wake:()=>audio.update(scene.map.roadStart,true)
     });
 }
 $('replay-drive').addEventListener('click', () => {replayOnly = true; startDrive();});

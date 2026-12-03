@@ -19,11 +19,11 @@ function subtitles(copy) {
     const sighting=copy(sightingKey).trim().split(/\n\s*\n/);
     if(sighting.length===3){
         cues.push({at:b.cut+.35,text:sighting[0]},
-            {at:b.scare-3.65,text:sighting[1]}, {at:b.scare-1.35,text:sighting[2]});
+            {at:b.scare-3.65,text:sighting[1]}, {at:b.scare-1.65,text:sighting[2]});
     }else{
-        section(sightingKey,b.cut+.35,b.scare-.25);
+        section(sightingKey,b.cut+.35,b.scare-.65);
     }
-    cues.push({at:b.scare-.25,text:''},{at:b.impact+.38,text:copy('drive.brake')},{at:b.wake+.74,text:''});
+    cues.push({at:b.scare-.65,text:''},{at:b.impact+.12,text:copy('drive.brake')},{at:b.wake-.45,text:''});
     section('drive-intro.playdrive.4',b.wake+1.15,b.end-.45);
     cues.push({at:b.end-.45,text:''});
     return cues;
@@ -97,6 +97,7 @@ export function playDrive(house, video, glass, subtitle, finish, sound) {
             if(previous<b.cut && t>=b.cut)sound.cut();
             if(previous<b.scare+.58 && t>=b.scare+.58)sound.brake();
             if(previous<b.impact && t>=b.impact)sound.impact();
+            if(previous<b.wake && t>=b.wake)sound.wake();
             while(index+1<cues.length && t>=cues[index+1].at){
                 index++;subtitle.textContent=cues[index].text;
             }

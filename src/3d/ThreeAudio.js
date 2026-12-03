@@ -107,6 +107,8 @@
             engine.start(); this.engine = engine;
         }
         enterCabin() {
+            this.currentSoundscape={rain:.08,cutoff:900};
+            this.applySoundscape();
             if(!this.engine || this.radio)return;
             this.setScore('radio');
             const ctx=this.context,speaker=ctx.createBiquadFilter();
@@ -126,6 +128,13 @@
             }
             if(this.scoreName==='radio')this.setScore(null);
             if(this.radio){this.radio.stop();this.radio=null;}
+        }
+        driveImpact() {
+            this.stopEngine();
+            this.currentSoundscape={rain:0,cutoff:400};
+            this.applySoundscape();
+            this.noiseBurst(.16,.32,390);
+            if(!this.sample('impactMetal_light_001',.18,.28))this.noiseBurst(.08,.09,2100,'bandpass');
         }
         stopEngine() {
             this.silenceRadio();
