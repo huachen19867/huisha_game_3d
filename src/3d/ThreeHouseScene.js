@@ -927,7 +927,7 @@
             this.laneRain.visible = !this.morning && this.camera.position.z > 3.8 && !this.story.state.memory;
             this.hemisphere.intensity = this.morning ? 3.1 : this.laneRain.visible ? .79 : 1.8;
             if (this.laneRain.visible && !this.reducedMotion?.matches) this.laneRain.position.y = -((-this.laneRain.position.y+delta*4.8)%1.3);
-            this.controls.update(delta);
+            this.controls.update(delta,this.watch?.phase==='chase');
             if(this.loadStoreyModels && !this.story.state.memory && this.story.state.opened && this.camera.position.x < -4) this.loadStoreyModels();
             this.syncState(false,delta); this.moveWheels(delta);
             if (this.clerkHead && this.laneRain.visible && !this.isPaused()) {

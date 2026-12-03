@@ -4034,7 +4034,7 @@ E / 点击　〔1〕
 
 `well.run.touch`
 
-连点两下「前」，第二下按住就能跑。
+按住「前」就能跑，另一只手拖动画面转向。
 
 `main.words.caught`
 
@@ -4108,7 +4108,7 @@ E / 点击　〔1〕
 
 `main.headline.onframe`
 
-双击 W，第二下按住疾跑。
+按住 Shift + W 疾跑，或双击 W 后按住。
 
 `main.text.9`
 

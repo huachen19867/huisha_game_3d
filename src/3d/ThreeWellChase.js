@@ -277,11 +277,11 @@
         retry(){
             if(this.phase==='quiet' && this.escapePose && !this.house.story.state.memory)this.startRun();
         }
-        startRun(headStart=0){
+        startRun(){
             const h=this.house;
             this.root.visible=true;
             this.pose(8.2,true);
-            this.phase='chase';this.time=-headStart;this.walkSteps=0;this.plan=0;this.route=[];
+            this.phase='chase';this.time=-.96;this.walkSteps=0;this.plan=0;this.route=[];
             this.trail=[this.root.position.clone()];
             h.controls.teleport(this.escapePose);
             this.returnPose=null;h.onWatchEvent?.('run',0);
@@ -445,7 +445,7 @@
                 for(const beat of [1.74,2.47])if(previous<beat && this.time>=beat)h.onWatchEvent?.('crease',0);
                 if(previous<7.76 && this.time>=7.76)h.onWatchEvent?.('firstFoot',0);
                 if(previous<7.96 && this.time>=7.96)h.onWatchEvent?.('land',0);
-                if(this.time>=8.22)this.startRun(.96);
+                if(this.time>=8.22)this.startRun();
                 else {this.pose(this.time,true);this.frameFilm();}
                 return;
             }

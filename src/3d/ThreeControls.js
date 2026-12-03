@@ -120,7 +120,7 @@
             this.camera.lookAt(this.camera.position.clone().add(new THREE.Vector3(
                 Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), Math.cos(this.yaw) * Math.cos(this.pitch))));
         }
-        update(delta) {
+        update(delta, chasing = false) {
             if (this.isPaused()) { this.clear(); return; }
             const step = Math.min(delta, .05);
             const pos = this.camera.position;
@@ -140,7 +140,8 @@
             const move = new THREE.Vector3(Math.sin(this.yaw) * forward - Math.cos(this.yaw) * right, 0,
                 Math.cos(this.yaw) * forward + Math.sin(this.yaw) * right);
             if (move.lengthSq() > 0) {
-                const speed = this.sprinting || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ? 4.35 : 2.35;
+                const touchRun = chasing && this.touchMove.y > 0 && forward > 0;
+                const speed = touchRun || this.sprinting || this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') ? 4.35 : 2.35;
                 move.normalize().multiplyScalar(speed * Math.min(delta, 0.05)); this.tryMove(move);
             }
             this.applyLook();
